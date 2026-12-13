@@ -87,15 +87,15 @@
       kickPusherKey: '34bf7a0ff419a2a775b9',
       kickPusherCluster: 'us2',
       events: [
-        { id: 'ruzgar', cmd: '!ruzgar', label: 'Rüzgâr Fırtınası', shortLabel: '!ruzgar', kind: 'sabotage', aliases: ['!firtina'] },
-        { id: 'deprem', cmd: '!deprem', label: 'Büyük Deprem', shortLabel: '!deprem', kind: 'sabotage', aliases: ['!sarsinti'] },
-        { id: 'agir', cmd: '!agir', label: 'Ağır Eşya', shortLabel: '!agir', kind: 'sabotage', aliases: [] },
-        { id: 'buz', cmd: '!buz', label: 'Buz Devri', shortLabel: '!buz', kind: 'sabotage', aliases: ['!kaygan'] },
-        { id: 'zipla', cmd: '!zipla', label: 'Trambolin', shortLabel: '!zipla', kind: 'sabotage', aliases: ['!sek'] },
-        { id: 'dev', cmd: '!dev', label: 'Dev Eşya', shortLabel: '!dev', kind: 'sabotage', aliases: ['!buyuk'] },
-        { id: 'uzay', cmd: '!uzay', label: 'Ay Yerçekimi', shortLabel: '!uzay', kind: 'sabotage', aliases: ['!yercekimi', '!hafif'] },
-        { id: 'ters', cmd: '!ters', label: 'Ters Kontrol', shortLabel: '!ters', kind: 'sabotage', aliases: ['!karistir'] },
-        { id: 'denge', cmd: '!denge', label: 'Denge Kalkanı', shortLabel: '!denge', kind: 'help', aliases: ['!kalkan', '!yardim'] }
+        { id: 'ruzgar', cmd: '!ruzgar', label: 'Rüzgâr Fırtınası', shortLabel: '!ruzgar', kind: 'sabotage', aliases: ['!firtina', '!wind', '!gust'] },
+        { id: 'deprem', cmd: '!deprem', label: 'Büyük Deprem', shortLabel: '!deprem', kind: 'sabotage', aliases: ['!sarsinti', '!quake', '!earthquake'] },
+        { id: 'agir', cmd: '!agir', label: 'Ağır Eşya', shortLabel: '!agir', kind: 'sabotage', aliases: ['!heavy'] },
+        { id: 'buz', cmd: '!buz', label: 'Buz Devri', shortLabel: '!buz', kind: 'sabotage', aliases: ['!kaygan', '!ice', '!slip'] },
+        { id: 'zipla', cmd: '!zipla', label: 'Trambolin', shortLabel: '!zipla', kind: 'sabotage', aliases: ['!sek', '!bounce', '!jump'] },
+        { id: 'dev', cmd: '!dev', label: 'Dev Eşya', shortLabel: '!dev', kind: 'sabotage', aliases: ['!buyuk', '!giant', '!big'] },
+        { id: 'uzay', cmd: '!uzay', label: 'Ay Yerçekimi', shortLabel: '!uzay', kind: 'sabotage', aliases: ['!yercekimi', '!hafif', '!space', '!moon'] },
+        { id: 'ters', cmd: '!ters', label: 'Ters Kontrol', shortLabel: '!ters', kind: 'sabotage', aliases: ['!karistir', '!invert', '!flip'] },
+        { id: 'denge', cmd: '!denge', label: 'Denge Kalkanı', shortLabel: '!denge', kind: 'help', aliases: ['!kalkan', '!yardim', '!shield', '!help'] }
       ],
       cooldowns: {
         ruzgar: 12,

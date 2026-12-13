@@ -2463,5 +2463,283 @@ body.touch-active .creator-watermark {
   }
 }
 
+/* =========================================================================
+   STEAM READINESS: UTILITY BAR, ACHIEVEMENTS MODAL, UNLOCK BANNER, GAMEPAD
+   ========================================================================= */
+
+#menu-overlay .modal-card {
+  gap: 8px;
+  padding: 12px 20px;
+}
+
+#menu-overlay .menu-logo-img {
+  width: min(245px, 55%);
+}
+
+.menu-utility-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 28px;
+}
+
+.utility-actions {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.utility-btn,
+.utility-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border: 2.5px solid var(--c-ink);
+  border-radius: var(--radius-pill);
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 900;
+  color: var(--c-ink);
+  white-space: nowrap;
+}
+
+.utility-btn {
+  appearance: none;
+  background: var(--c-yellow);
+  box-shadow: 2px 2px 0 var(--c-ink);
+  cursor: pointer;
+  transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.12s ease;
+}
+
+.utility-btn:hover {
+  background: var(--c-yellow-light);
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 var(--c-ink);
+}
+
+.utility-btn:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 var(--c-ink);
+}
+
+.utility-btn.lang-btn {
+  background: var(--c-cream);
+}
+
+.utility-btn.lang-btn:hover {
+  background: var(--c-teal-light);
+}
+
+.utility-pill.gamepad-pill {
+  background: var(--c-green-light);
+  box-shadow: 2px 2px 0 var(--c-ink);
+}
+
+.utility-btn img,
+.utility-pill img {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
+.ach-modal-card {
+  width: min(740px, 94vw);
+  max-height: 90%;
+  overflow-y: auto;
+  gap: 10px;
+}
+
+.ach-heading {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ach-header-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ach-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ach-steam-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border: 2px solid var(--c-ink);
+  border-radius: var(--radius-pill);
+  background: var(--c-sky-bottom);
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+.ach-steam-badge.is-steam {
+  background: var(--c-green-light);
+}
+
+.ach-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.ach-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  border: 3px solid var(--c-ink);
+  border-radius: 14px;
+  background: var(--c-cream-dark);
+  box-shadow: 2px 2px 0 var(--c-ink);
+  opacity: 0.78;
+}
+
+.ach-card.unlocked {
+  background: var(--c-yellow-light);
+  opacity: 1;
+}
+
+.ach-card-icon {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  filter: grayscale(0.85);
+}
+
+.ach-card.unlocked .ach-card-icon {
+  filter: none;
+}
+
+.ach-card-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ach-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.ach-card-title {
+  font-weight: 900;
+  font-size: 0.86rem;
+  color: var(--c-ink);
+}
+
+.ach-card-status {
+  font-size: 0.66rem;
+  font-weight: 900;
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--c-ink);
+  background: var(--c-cream);
+  color: var(--c-ink-light);
+  flex-shrink: 0;
+}
+
+.ach-card.unlocked .ach-card-status {
+  background: var(--c-green);
+  color: var(--c-cream);
+}
+
+.ach-card-desc {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--c-ink-light);
+  line-height: 1.25;
+}
+
+/* Floating Achievement Unlock Banner */
+.ach-banner {
+  position: absolute;
+  top: 66px;
+  right: 16px;
+  z-index: 42;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(330px, 84%);
+  padding: 9px 13px;
+  border: 3.5px solid var(--c-ink);
+  border-radius: 16px;
+  background: var(--c-yellow);
+  box-shadow: var(--shadow-comic);
+  pointer-events: none;
+}
+
+.ach-banner-icon {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+}
+
+.ach-banner-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.ach-banner-kicker {
+  font-size: 0.68rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  color: var(--c-pink-dark);
+}
+
+.ach-banner-title {
+  font-size: 0.9rem;
+  font-weight: 900;
+  color: var(--c-ink);
+}
+
+.ach-banner-desc {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--c-ink-light);
+  line-height: 1.2;
+}
+
+@media (max-width: 680px) {
+  .ach-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-height: 480px) {
+  #menu-overlay .modal-card {
+    gap: 5px;
+    padding: 7px 11px;
+  }
+  .utility-btn,
+  .utility-pill {
+    padding: 2px 7px;
+    font-size: 0.68rem;
+  }
+  .utility-btn img,
+  .utility-pill img {
+    width: 13px;
+    height: 13px;
+  }
+}
+
 
 

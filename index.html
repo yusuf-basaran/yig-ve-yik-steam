@@ -32,8 +32,8 @@
       <div class="loading-bar-track">
         <div id="loading-bar-fill" class="loading-bar-fill"></div>
       </div>
-      <div id="loading-status-text">Çizimler hazırlanıyor...</div>
-      <div class="loading-credit">Geliştirici: <strong>the_beta (Yusuf Başaran)</strong></div>
+      <div id="loading-status-text" data-i18n="loading_status">Çizimler hazırlanıyor...</div>
+      <div class="loading-credit"><span data-i18n="loading_credit_prefix">Geliştirici:</span> <strong>the_beta (Yusuf Başaran)</strong></div>
     </div>
   </div>
 
@@ -45,9 +45,9 @@
         <rect x="27" y="17" width="26" height="42" rx="3" fill="#FFF8E7" stroke="#1B1B2F" stroke-width="3" />
         <circle cx="40" cy="64" r="2.5" fill="#1B1B2F" />
       </svg>
-      <h2 id="rotate-title" style="margin:0;">Telefonu Yatay Çevir</h2>
-      <p style="margin:0; font-weight:700; font-size:0.9rem;">En iyi 16:9 oyun ve dokunmatik kontrol deneyimi için cihazını yatay konuma getir.</p>
-      <button type="button" id="btn-ignore-rotate" class="comic-btn">Yine de Devam Et</button>
+      <h2 id="rotate-title" data-i18n="rotate_title" style="margin:0;">Telefonu Yatay Çevir</h2>
+      <p data-i18n="rotate_desc" style="margin:0; font-weight:700; font-size:0.9rem;">En iyi 16:9 oyun ve dokunmatik kontrol deneyimi için cihazını yatay konuma getir.</p>
+      <button type="button" id="btn-ignore-rotate" class="comic-btn" data-i18n="rotate_btn">Yine de Devam Et</button>
     </div>
   </div>
 
@@ -66,7 +66,7 @@
             <div class="hud-pill">
               <span id="hud-round" class="hud-round-badge">TUR 1</span>
               <span id="hud-difficulty" class="hud-diff-badge diff-medium">Orta</span>
-              <span>Skor: <strong id="hud-score">0</strong></span>
+              <span><span data-i18n="hud_score_label">Skor:</span> <strong id="hud-score">0</strong></span>
               <span id="hud-best" class="hud-best-sub">En Yüksek: 0</span>
             </div>
             <div id="hud-seed-pill" class="hud-pill hud-seed-pill hidden"></div>
@@ -87,18 +87,18 @@
 
           <div class="hud-group right">
             <div class="hud-pill next-pill">
-              <span>Sıradaki:</span>
+              <span data-i18n="hud_next_label">Sıradaki:</span>
               <img id="hud-next-img" class="hud-next-img" alt="Sıradaki Eşya" />
               <strong id="hud-next-name">-</strong>
             </div>
             <button type="button" id="btn-sound" class="hud-icon-btn obs-hide" title="Ses Aç/Kapat" aria-label="Ses Aç veya Kapat">
               <img id="btn-sound-icon" alt="Ses" />
             </button>
-            <button type="button" id="btn-fullscreen" class="hud-icon-btn obs-hide" title="Tam Ekran">Tam Ekran</button>
-            <button type="button" id="btn-settings" class="hud-icon-btn obs-hide" title="Ayarlar" aria-label="Ayarlar">
+            <button type="button" id="btn-fullscreen" class="hud-icon-btn obs-hide" data-i18n="hud_btn_fullscreen" title="Tam Ekran">Tam Ekran</button>
+            <button type="button" id="btn-settings" class="hud-icon-btn obs-hide" data-i18n-title="btn_settings" title="Ayarlar" aria-label="Ayarlar">
               <img id="btn-settings-icon" alt="Ayarlar" />
             </button>
-            <button type="button" id="btn-pause" class="hud-icon-btn obs-hide" title="Duraklat">Duraklat</button>
+            <button type="button" id="btn-pause" class="hud-icon-btn obs-hide" data-i18n="hud_btn_pause" title="Duraklat">Duraklat</button>
           </div>
         </div>
         <div id="creator-watermark" class="creator-watermark obs-hide" aria-label="Geliştirici İmzası">
@@ -110,12 +110,22 @@
       <!-- Floating Toast -->
       <div id="hud-toast" class="hud-toast hidden" role="status"></div>
 
+      <!-- Achievement Unlock Banner -->
+      <div id="achievement-banner" class="ach-banner hidden obs-hide" role="status" aria-live="polite">
+        <img id="ach-banner-icon" class="ach-banner-icon" alt="" />
+        <div class="ach-banner-copy">
+          <div id="ach-banner-kicker" class="ach-banner-kicker" data-i18n="ach_kicker">BAŞARIM AÇILDI!</div>
+          <div id="ach-banner-title" class="ach-banner-title"></div>
+          <div id="ach-banner-desc" class="ach-banner-desc"></div>
+        </div>
+      </div>
+
       <!-- Live Chat Vote Panel -->
       <aside id="vote-panel" class="vote-panel hidden" aria-label="Canlı Sohbet Oylaması">
         <div class="vote-head">
           <div class="vote-head-left">
             <img id="vote-icon" alt="Oylama" />
-            <span>Sohbet Oylaması (!1 / !2 / !3)</span>
+            <span id="vote-title-text" data-i18n="vote_title">Sohbet Oylaması (!1 / !2 / !3)</span>
             <span id="vote-platform-badge" class="vote-platform-badge">
               <img id="vote-platform-img" alt="Platform" />
               <span id="vote-platform-label">Twitch</span>
@@ -129,7 +139,7 @@
         <div id="vote-cards" class="vote-cards"></div>
         <div class="event-vote-section">
           <div class="event-vote-head">
-            <span id="event-vote-title">Olay Oylaması (En Çok Oy Kazanır)</span>
+            <span id="event-vote-title" data-i18n="event_vote_title">Olay Oylaması (En Çok Oy Kazanır)</span>
             <span id="event-vote-status" class="event-vote-status">Komut yaz!</span>
           </div>
           <div class="vote-timer-track event-timer-track">
@@ -137,7 +147,7 @@
           </div>
           <div id="event-vote-grid" class="event-vote-grid"></div>
           <div class="event-vote-foot">
-            <span id="vote-gift-chip" class="sab-chip gift-chip hidden">Hediye = Anında Sabotaj!</span>
+            <span id="vote-gift-chip" class="sab-chip gift-chip hidden" data-i18n="vote_gift_chip">Hediye = Anında Sabotaj!</span>
           </div>
         </div>
       </aside>
@@ -145,45 +155,62 @@
       <!-- Touch Controls (Mobile / Touch Devices) -->
       <div id="touch-controls" class="touch-controls hidden obs-hide" aria-label="Dokunmatik Kontroller">
         <div class="touch-cluster left-cluster">
-          <button type="button" id="touch-left" class="touch-btn">SOL</button>
-          <button type="button" id="touch-right" class="touch-btn">SAĞ</button>
-          <button type="button" id="touch-rot-l" class="touch-btn">Dön -</button>
-          <button type="button" id="touch-rot-r" class="touch-btn">Dön +</button>
+          <button type="button" id="touch-left" class="touch-btn" data-i18n="touch_left">SOL</button>
+          <button type="button" id="touch-right" class="touch-btn" data-i18n="touch_right">SAĞ</button>
+          <button type="button" id="touch-rot-l" class="touch-btn" data-i18n="touch_rot_l">Dön -</button>
+          <button type="button" id="touch-rot-r" class="touch-btn" data-i18n="touch_rot_r">Dön +</button>
         </div>
         <div class="touch-cluster">
-          <button type="button" id="touch-drop" class="touch-btn drop-btn">BIRAK</button>
+          <button type="button" id="touch-drop" class="touch-btn drop-btn" data-i18n="touch_drop">BIRAK</button>
         </div>
       </div>
 
       <!-- Main Menu Overlay -->
       <section id="menu-overlay" class="stage-overlay obs-hide" aria-labelledby="menu-heading">
         <div class="modal-card">
+          <div class="menu-utility-row">
+            <span id="menu-gamepad-pill" class="utility-pill gamepad-pill hidden">
+              <img id="menu-gamepad-icon" alt="" />
+              <span id="menu-gamepad-text" data-i18n="gamepad_connected_pill">Gamepad Bağlı</span>
+            </span>
+            <div class="utility-actions">
+              <button type="button" id="btn-menu-achievements" class="utility-btn">
+                <img id="menu-medal-icon" alt="" />
+                <span data-i18n="btn_achievements">Başarımlar</span>
+                <strong id="menu-ach-count">0/12</strong>
+              </button>
+              <button type="button" id="btn-lang-toggle" class="utility-btn lang-btn" data-i18n-title="btn_lang_title" title="Dili Değiştir (Türkçe / English)">
+                <img id="menu-globe-icon" alt="" />
+                <span id="btn-lang-label" data-i18n="btn_lang_short">TR</span>
+              </button>
+            </div>
+          </div>
           <h1 id="menu-heading" style="position:absolute; left:-9999px;">YIĞ &amp; YIK</h1>
           <img id="menu-logo" class="menu-logo-img" alt="YIĞ &amp; YIK Logosu" />
 
           <div class="menu-stats-row">
             <div class="stat-badge">
               <img id="menu-trophy-icon" alt="Kupa" />
-              <span>Rekor: <strong id="menu-best-score">0</strong></span>
+              <span><span data-i18n="menu_record_label">Rekor:</span> <strong id="menu-best-score">0</strong></span>
             </div>
             <div class="stat-badge" style="background: var(--c-teal-light);">
               <img id="menu-star-icon" alt="Günlük" />
-              <span>Günlük (<span id="menu-daily-date">-</span>): <strong id="menu-daily-best">0</strong></span>
+              <span><span data-i18n="menu_daily_label">Günlük</span> (<span id="menu-daily-date">-</span>): <strong id="menu-daily-best">0</strong></span>
             </div>
           </div>
 
           <div class="difficulty-wrap">
             <div class="difficulty-tabs" role="group" aria-label="Zorluk Seviyesi">
-              <button type="button" id="diff-btn-easy" class="diff-btn diff-easy" data-difficulty="easy" aria-pressed="false">Kolay</button>
-              <button type="button" id="diff-btn-medium" class="diff-btn diff-medium active" data-difficulty="medium" aria-pressed="true">Orta</button>
-              <button type="button" id="diff-btn-hard" class="diff-btn diff-hard" data-difficulty="hard" aria-pressed="false">Zor</button>
+              <button type="button" id="diff-btn-easy" class="diff-btn diff-easy" data-difficulty="easy" aria-pressed="false" data-i18n="diff_easy_label">Kolay</button>
+              <button type="button" id="diff-btn-medium" class="diff-btn diff-medium active" data-difficulty="medium" aria-pressed="true" data-i18n="diff_medium_label">Orta</button>
+              <button type="button" id="diff-btn-hard" class="diff-btn diff-hard" data-difficulty="hard" aria-pressed="false" data-i18n="diff_hard_label">Zor</button>
             </div>
             <div id="diff-summary-text" class="diff-summary">3 can • Dengeli fizik • 2:30 süre</div>
           </div>
 
           <div class="menu-actions-grid">
-            <button type="button" id="btn-play-normal" class="comic-btn accent-pink" style="justify-content:center; font-size:1rem;">Hemen Oyna</button>
-            <button type="button" id="btn-play-daily" class="comic-btn accent-green" style="justify-content:center; font-size:1rem;">Günlük Meydan Okuma</button>
+            <button type="button" id="btn-play-normal" class="comic-btn accent-pink" data-i18n="btn_play_normal" style="justify-content:center; font-size:1rem;">Hemen Oyna</button>
+            <button type="button" id="btn-play-daily" class="comic-btn accent-green" data-i18n="btn_play_daily" style="justify-content:center; font-size:1rem;">Günlük Meydan Okuma</button>
           </div>
 
           <div class="chat-connect-wrap">
@@ -204,8 +231,8 @@
             <div class="chat-join-box">
               <img id="menu-chat-icon" alt="Canlı Sohbet" />
               <input id="twitch-channel-input" class="comic-input" type="text" placeholder="Twitch kanal adı (ör: elraenn)" maxlength="48" autocomplete="off" />
-              <button type="button" id="btn-menu-clear-chat" class="comic-btn clear-chat-btn" title="Seçili platformun kayıtlı kanal ve köprü bilgilerini temizle">Temizle</button>
-              <button type="button" id="btn-play-chat" class="comic-btn active">Chat Modu Başlat</button>
+              <button type="button" id="btn-menu-clear-chat" class="comic-btn clear-chat-btn" data-i18n="btn_clear_chat" data-i18n-title="clear_chat_title" title="Seçili platformun kayıtlı kanal ve köprü bilgilerini temizle">Temizle</button>
+              <button type="button" id="btn-play-chat" class="comic-btn active" data-i18n="btn_play_chat">Chat Modu Başlat</button>
             </div>
             <div id="menu-bridge-row" class="bridge-input-row hidden">
               <input id="chat-bridge-input" class="comic-input bridge-input" type="text" placeholder="Köprü WebSocket (isteğe bağlı, ör: ws://localhost:21213)" maxlength="180" autocomplete="off" />
@@ -220,21 +247,21 @@
           </div>
 
           <div class="menu-footer-row">
-            <span>Kontroller: Ok Tuşları / Fare (Sürükle), Q/E Döndür, Boşluk / Tık Bırak, F2 Hitbox</span>
+            <span id="menu-controls-hint" data-i18n="menu_controls_hint">Kontroller: Ok Tuşları / Fare / Gamepad, Q/E veya LB/RB Döndür, Boşluk / A Bırak, F2 Hitbox</span>
             <div class="btn-group">
               <button type="button" id="btn-menu-obs-guide" class="comic-btn accent-teal">
                 <img id="menu-obs-guide-icon" class="btn-inline-icon" alt="" />
-                <span>OBS &amp; Komutlar</span>
+                <span data-i18n="btn_obs_guide">OBS &amp; Komutlar</span>
               </button>
-              <button type="button" id="btn-menu-fullscreen" class="comic-btn">Tam Ekran</button>
-              <button type="button" id="btn-menu-settings" class="comic-btn">Ayarlar</button>
+              <button type="button" id="btn-menu-fullscreen" class="comic-btn" data-i18n="btn_fullscreen">Tam Ekran</button>
+              <button type="button" id="btn-menu-settings" class="comic-btn" data-i18n="btn_settings">Ayarlar</button>
             </div>
           </div>
 
           <div class="menu-credit-row">
             <a id="menu-credit-link" class="creator-badge" href="https://github.com/yusuf-basaran/yig-ve-yik" target="_blank" rel="noopener noreferrer">
               <img id="menu-sig-icon" alt="İmza" />
-              <span id="menu-credit-text">Tasarım &amp; Kod: <strong>the_beta (Yusuf Başaran)</strong></span>
+              <span id="menu-credit-text"><span data-i18n="menu_credit_prefix">Tasarım &amp; Kod:</span> <strong>the_beta (Yusuf Başaran)</strong></span>
             </a>
           </div>
         </div>
@@ -244,43 +271,50 @@
       <section id="settings-overlay" class="stage-overlay hidden obs-hide" role="dialog" aria-modal="true" aria-labelledby="settings-title">
         <div class="modal-card">
           <div class="section-header" style="padding-bottom:8px;">
-            <h2 id="settings-title">Ayarlar</h2>
-            <button type="button" id="btn-settings-close" class="comic-btn active">Kapat</button>
+            <h2 id="settings-title" data-i18n="settings_title">Ayarlar</h2>
+            <button type="button" id="btn-settings-close" class="comic-btn active" data-i18n="btn_close">Kapat</button>
           </div>
           <label class="setting-row">
-            <span>Ses Efektleri (Web Audio)</span>
+            <span data-i18n="set_sound">Ses Efektleri (Web Audio)</span>
             <input id="set-sound" type="checkbox" checked />
           </label>
           <label class="setting-row">
-            <span>Yayıncı Modu (Büyük Arayüz)</span>
+            <span data-i18n="set_streamer">Yayıncı Modu (Büyük Arayüz)</span>
             <input id="set-streamer" type="checkbox" />
           </label>
           <label class="setting-row">
-            <span>Düşük Efekt Modu (Yüksek FPS)</span>
+            <span data-i18n="set_lowfx">Düşük Efekt Modu (Yüksek FPS)</span>
             <input id="set-lowfx" type="checkbox" />
           </label>
           <label class="setting-row">
-            <span>Hitbox Hata Ayıklama (F2)</span>
+            <span data-i18n="set_hitbox">Hitbox Hata Ayıklama (F2)</span>
             <input id="set-hitbox" type="checkbox" />
           </label>
           <label class="setting-row">
-            <span>Zorluk Seviyesi</span>
-            <select id="set-difficulty">
-              <option value="easy">Kolay (4 Can)</option>
-              <option value="medium">Orta (3 Can)</option>
-              <option value="hard">Zor (2 Can)</option>
+            <span data-i18n="set_lang">Dil / Language</span>
+            <select id="set-lang">
+              <option value="tr">Türkçe (TR)</option>
+              <option value="en">English (EN)</option>
             </select>
           </label>
           <label class="setting-row">
-            <span>Dokunmatik Kontroller</span>
+            <span data-i18n="set_diff">Zorluk Seviyesi</span>
+            <select id="set-difficulty">
+              <option value="easy" data-i18n="opt_diff_easy">Kolay (4 Can)</option>
+              <option value="medium" data-i18n="opt_diff_medium">Orta (3 Can)</option>
+              <option value="hard" data-i18n="opt_diff_hard">Zor (2 Can)</option>
+            </select>
+          </label>
+          <label class="setting-row">
+            <span data-i18n="set_touch">Dokunmatik Kontroller</span>
             <select id="set-touch">
-              <option value="auto">Otomatik (Mobil)</option>
-              <option value="on">Her Zaman Açık</option>
-              <option value="off">Kapalı</option>
+              <option value="auto" data-i18n="opt_touch_auto">Otomatik (Mobil)</option>
+              <option value="on" data-i18n="opt_touch_on">Her Zaman Açık</option>
+              <option value="off" data-i18n="opt_touch_off">Kapalı</option>
             </select>
           </label>
           <div class="setting-row">
-            <label for="set-platform">Yayın Platformu</label>
+            <label for="set-platform" data-i18n="set_platform">Yayın Platformu</label>
             <div class="setting-control-group">
               <select id="set-platform">
                 <option value="twitch">Twitch</option>
@@ -294,14 +328,34 @@
             </div>
           </div>
           <div id="set-bridge-row" class="bridge-input-row hidden">
-            <input id="set-bridge" class="comic-input bridge-input" type="text" placeholder="Köprü WebSocket (TikFinity / Social Stream Ninja)" maxlength="180" autocomplete="off" />
+            <input id="set-bridge" class="comic-input bridge-input" type="text" data-i18n-placeholder="set_bridge_placeholder" placeholder="Köprü WebSocket (TikFinity / Social Stream Ninja)" maxlength="180" autocomplete="off" />
           </div>
           <div class="chat-join-box">
-            <input id="set-channel" class="comic-input" type="text" placeholder="Kanal adı veya ID" maxlength="48" autocomplete="off" />
-            <button type="button" id="btn-set-clear-chat" class="comic-btn clear-chat-btn" title="Seçili platformun kayıtlı kanal ve köprü bilgilerini temizle">Temizle</button>
-            <button type="button" id="btn-set-connect" class="comic-btn accent-green">Bağlan</button>
-            <button type="button" id="btn-set-disconnect" class="comic-btn">Kes</button>
+            <input id="set-channel" class="comic-input" type="text" data-i18n-placeholder="set_channel_placeholder" placeholder="Kanal adı veya ID" maxlength="48" autocomplete="off" />
+            <button type="button" id="btn-set-clear-chat" class="comic-btn clear-chat-btn" data-i18n="btn_clear_chat" data-i18n-title="clear_chat_title" title="Seçili platformun kayıtlı kanal ve köprü bilgilerini temizle">Temizle</button>
+            <button type="button" id="btn-set-connect" class="comic-btn accent-green" data-i18n="btn_connect">Bağlan</button>
+            <button type="button" id="btn-set-disconnect" class="comic-btn" data-i18n="btn_disconnect">Kes</button>
           </div>
+        </div>
+      </section>
+
+      <!-- Achievements Modal -->
+      <section id="achievements-overlay" class="stage-overlay ach-overlay hidden obs-hide" role="dialog" aria-modal="true" aria-labelledby="ach-modal-title">
+        <div class="modal-card ach-modal-card">
+          <div class="section-header" style="padding-bottom:8px;">
+            <h2 id="ach-modal-heading" class="ach-heading">
+              <img id="ach-header-icon" class="guide-header-icon" alt="" />
+              <span id="ach-modal-title" data-i18n="ach_modal_title">Başarımlar</span>
+            </h2>
+            <div class="ach-header-right">
+              <span id="ach-progress-pill" class="stat-badge">0 / 12</span>
+              <button type="button" id="btn-ach-close" class="comic-btn active" data-i18n="btn_close">Kapat</button>
+            </div>
+          </div>
+          <div class="ach-meta-row">
+            <span id="ach-steam-badge" class="ach-steam-badge" data-i18n="ach_local_mode">Yerel Kayıt (Steam için hazır)</span>
+          </div>
+          <div id="achievements-grid" class="ach-grid"></div>
         </div>
       </section>
 
@@ -311,9 +365,9 @@
           <div class="section-header" style="padding-bottom:8px;">
             <h2 id="chat-guide-title">
               <img id="guide-header-icon" class="guide-header-icon" alt="" />
-              <span>Canlı Sohbet Bağlantı Rehberi</span>
+              <span data-i18n="guide_title">Canlı Sohbet Bağlantı Rehberi</span>
             </h2>
-            <button type="button" id="btn-guide-close" class="comic-btn active">Kapat</button>
+            <button type="button" id="btn-guide-close" class="comic-btn active" data-i18n="btn_close">Kapat</button>
           </div>
 
           <div class="guide-tabs" role="tablist" aria-label="Bağlantı Rehberi Sekmeleri">
@@ -331,134 +385,132 @@
             </button>
             <button type="button" id="guide-tab-obs" class="guide-tab-btn plat-obs" data-guide-tab="obs" role="tab" aria-selected="false">
               <img class="plat-btn-icon" alt="" />
-              <span>Komutlar &amp; OBS</span>
+              <span data-i18n="guide_tab_obs">Komutlar &amp; OBS</span>
             </button>
           </div>
 
           <!-- Twitch Panel -->
           <div id="guide-panel-twitch" class="guide-panel" role="tabpanel" aria-labelledby="guide-tab-twitch">
             <div class="guide-badges">
-              <span class="guide-badge accent-green">En Kolay Kurulum</span>
-              <span class="guide-badge">Şifre / OAuth Yok</span>
-              <span class="guide-badge accent-teal">Köprü Gerekmez</span>
+              <span class="guide-badge accent-green" data-i18n="guide_tw_b1">En Kolay Kurulum</span>
+              <span class="guide-badge" data-i18n="guide_tw_b2">Şifre / OAuth Yok</span>
+              <span class="guide-badge accent-teal" data-i18n="guide_tw_b3">Köprü Gerekmez</span>
             </div>
             <ol class="guide-step-list">
               <li class="guide-step">
                 <span class="guide-step-num">1</span>
-                <div class="guide-step-body">Ana menüden veya Ayarlar bölümünden <strong>Twitch</strong> sekmesini seç.</div>
+                <div class="guide-step-body" data-i18n="guide_tw_s1">Ana menüden veya Ayarlar bölümünden Twitch sekmesini seç.</div>
               </li>
               <li class="guide-step">
                 <span class="guide-step-num">2</span>
-                <div class="guide-step-body">Kanal adı kutusuna yalnızca <code class="guide-inline-code">twitch.tv/</code> sonrasındaki kullanıcı adını yaz (örnek: <code class="guide-inline-code">elraenn</code>). Başında <code class="guide-inline-code">@</code> veya tam link yazmana gerek yok.</div>
+                <div class="guide-step-body" data-i18n="guide_tw_s2">Kanal adı kutusuna yalnızca twitch.tv/ sonrasındaki kullanıcı adını yaz (örnek: elraenn). Başında @ yazmana gerek yok.</div>
               </li>
               <li class="guide-step">
                 <span class="guide-step-num">3</span>
-                <div class="guide-step-body"><strong>Chat Modu Başlat</strong> düğmesine tıkla. Üst ortadaki rozet yeşil olup <code class="guide-inline-code">Twitch Canlı #kanal</code> yazdığında izleyicilerin oyları anında çalışır.</div>
+                <div class="guide-step-body" data-i18n="guide_tw_s3">Chat Modu Başlat düğmesine tıkla. Üst rozet yeşil olup Twitch Canlı #kanal yazdığında oylama başlar.</div>
               </li>
             </ol>
-            <div class="guide-callout">
-              <strong>Nasıl çalışır?</strong> Oyun, Twitch IRC sunucusuna (<code class="guide-inline-code">wss://irc-ws.chat.twitch.tv</code>) anonim ve salt okunur olarak bağlanır. Hesap şifresi, eklenti veya OAuth izni gerekmez.
+            <div class="guide-callout" data-i18n="guide_tw_note">
+              Nasıl çalışır? Oyun Twitch IRC sunucusuna (wss://irc-ws.chat.twitch.tv) anonim ve salt okunur bağlanır. Şifre veya OAuth izni gerekmez.
             </div>
             <div class="guide-footer-actions">
-              <button type="button" id="btn-guide-apply-twitch" class="comic-btn accent-purple">Twitch Seç ve Forma Dön</button>
+              <button type="button" id="btn-guide-apply-twitch" class="comic-btn accent-purple" data-i18n="guide_tw_apply">Twitch Seç ve Forma Dön</button>
             </div>
           </div>
 
           <!-- Kick Panel -->
           <div id="guide-panel-kick" class="guide-panel hidden" role="tabpanel" aria-labelledby="guide-tab-kick">
             <div class="guide-badges">
-              <span class="guide-badge">Şifre Yok</span>
-              <span class="guide-badge accent-green">Önerilen: Chatroom ID</span>
-              <span class="guide-badge accent-teal">Otomatik Anahtar Yenileme</span>
+              <span class="guide-badge" data-i18n="guide_kk_b1">Şifre Yok</span>
+              <span class="guide-badge accent-green" data-i18n="guide_kk_b2">Önerilen: Chatroom ID</span>
+              <span class="guide-badge accent-teal" data-i18n="guide_kk_b3">Masaüstünde CORS Yok</span>
             </div>
             <ol class="guide-step-list">
               <li class="guide-step">
                 <span class="guide-step-num">1</span>
-                <div class="guide-step-body">Yayın platformundan <strong>Kick</strong> sekmesini seç.</div>
+                <div class="guide-step-body" data-i18n="guide_kk_s1">Yayın platformundan Kick sekmesini seç. Steam / Electron masaüstü uygulamasında doğrudan kanal adını yazman yeterlidir.</div>
               </li>
               <li class="guide-step">
                 <span class="guide-step-num">2</span>
-                <div class="guide-step-body"><strong>En Garantili Yöntem — Chatroom ID:</strong> Tarayıcıda <code class="guide-inline-code">https://kick.com/api/v2/channels/KANAL_ADIN</code> adresini aç, açılan metinde <code class="guide-inline-code">"chatroom":{"id":123456</code> kısmındaki sayıyı kopyalayıp kanal kutusuna yapıştır (alttaki Köprü kutusunu boş bırak).</div>
+                <div class="guide-step-body" data-i18n="guide_kk_s2">Tarayıcı Yedek Yöntem (Chatroom ID): kick.com/api/v2/channels/KANAL_ADIN adresinden "chatroom":{"id":123456 sayısını kopyalayıp kanal kutusuna yapıştır.</div>
               </li>
               <li class="guide-step">
                 <span class="guide-step-num">3</span>
                 <div class="guide-step-body">
-                  <div><strong>Hızlı Yardımcı Kutu:</strong> Aşağıya Kick kanal adını yazarak API sayfanı tek tıkla açabilirsin.</div>
+                  <div data-i18n="guide_kk_s3_title">Hızlı Yardımcı Kutu: Aşağıya Kick kanal adını yazarak API sayfanı tek tıkla açabilirsin.</div>
                   <div class="guide-helper-box">
+                    <div class="guide-helper-label" data-i18n="guide_kk_helper_lbl">Kick API Yardımcısı (yeni sekmede açar)</div>
                     <input id="guide-kick-slug" class="comic-input" type="text" placeholder="Kick kanal adın (ör: kanaladi)" maxlength="48" autocomplete="off" />
                     <code id="guide-kick-api-url" class="guide-code">https://kick.com/api/v2/channels/kanaladi</code>
-                    <div id="guide-kick-helper-note" class="guide-helper-note">Kanal adını yaz, API sayfasını aç ve açılan sayfada "chatroom":{"id":123456} sayısını al.</div>
+                    <div id="guide-kick-helper-note" class="guide-helper-note" data-i18n="guide_kk_note">Açılan sayfada "chatroom":{"id":SAYI alanındaki sayıyı alman yeterli.</div>
                     <div class="guide-helper-row">
-                      <button type="button" id="btn-guide-kick-open" class="comic-btn accent-green">API Sayfasını Aç</button>
-                      <button type="button" id="btn-guide-kick-copy" class="comic-btn">Linki Kopyala</button>
+                      <button type="button" id="btn-guide-kick-open" class="comic-btn accent-green" data-i18n="guide_kk_open">Kick API Aç</button>
+                      <button type="button" id="btn-guide-kick-copy" class="comic-btn" data-i18n="guide_kk_copy">Linki Kopyala</button>
                     </div>
                   </div>
                 </div>
               </li>
               <li class="guide-step">
                 <span class="guide-step-num">4</span>
-                <div class="guide-step-body"><strong>Alternatifler:</strong> Doğrudan Kick kanal adını da yazabilirsin; tarayıcı Cloudflare/CORS engeli çıkarırsa Chatroom ID anında bağlanır. Dilersen Köprü WebSocket kutusuna Social Stream Ninja veya yerel WS köprüsü de girebilirsin.</div>
+                <div class="guide-step-body" data-i18n="guide_kk_bridge_note">İsteğe bağlı WS Köprüsü: Social Stream Ninja WebSocket adresini alt köprü kutusuna yapıştırarak da bağlanabilirsin.</div>
               </li>
             </ol>
             <div class="guide-footer-actions">
-              <button type="button" id="btn-guide-apply-kick" class="comic-btn accent-green">Kick Seç ve Forma Dön</button>
+              <button type="button" id="btn-guide-apply-kick" class="comic-btn accent-green" data-i18n="guide_kk_apply">Kick Seç ve Forma Dön</button>
             </div>
           </div>
 
           <!-- TikTok Panel -->
           <div id="guide-panel-tiktok" class="guide-panel hidden" role="tabpanel" aria-labelledby="guide-tab-tiktok">
             <div class="guide-badges">
-              <span class="guide-badge accent-pink">Yerel Köprü Gerekli</span>
-              <span class="guide-badge">TikFinity / IndoFinity / SSN</span>
-              <span class="guide-badge accent-yellow">Hediye = Sabotaj</span>
-            </div>
-            <div class="guide-callout">
-              TikTok canlı sohbeti tarayıcıdan doğrudan okunamadığı için bilgisayarda çalışan ücretsiz bir yerel WebSocket köprüsü kullanmalısın.
+              <span class="guide-badge accent-pink" data-i18n="guide_tk_b1">TikFinity / IndoFinity</span>
+              <span class="guide-badge" data-i18n="guide_tk_b2">Social Stream Ninja</span>
+              <span class="guide-badge accent-yellow" data-i18n="guide_tk_b3">Hediye = Sabotaj</span>
             </div>
             <ol class="guide-step-list">
               <li class="guide-step">
                 <span class="guide-step-num">1</span>
-                <div class="guide-step-body">Bilgisayarında <strong>TikFinity</strong> (<code class="guide-inline-code">tikfinity.zerody.one</code>) veya <strong>IndoFinity</strong> uygulamasını aç ve TikTok canlı yayınına bağla.</div>
+                <div class="guide-step-body" data-i18n="guide_tk_s1">Bilgisayarda TikFinity veya Social Stream Ninja açıp TikTok Live yayınına bağlan.</div>
               </li>
               <li class="guide-step">
                 <span class="guide-step-num">2</span>
-                <div class="guide-step-body">Uygulama içinden <strong>WebSocket Sunucusunu (Port 21213)</strong> etkinleştir (<code class="guide-inline-code">ws://localhost:21213</code>).</div>
+                <div class="guide-step-body" data-i18n="guide_tk_s2">Alt köprü kutusunda varsayılan ws://localhost:21213 adresini bırak (veya kendi WS köprü adresini yaz).</div>
               </li>
               <li class="guide-step">
                 <span class="guide-step-num">3</span>
-                <div class="guide-step-body">Oyunda <strong>TikTok</strong> sekmesini seç; üst kutuya kullanıcı adını (<code class="guide-inline-code">@</code> olmadan), alttaki <strong>Köprü WebSocket</strong> kutusuna <code class="guide-inline-code">ws://localhost:21213</code> yazıp başlat.</div>
+                <div class="guide-step-body" data-i18n="guide_tk_s3">TikTok Hediyeleri = Anında Sabotaj: Jeton hediyeleri beklemeden anında fizik olayları tetikler!</div>
               </li>
             </ol>
             <div class="guide-gift-grid">
               <div class="guide-gift-card">
-                <span class="guide-gift-tier">1 - 9 Elmas</span>
+                <span class="guide-gift-tier" data-i18n="guide_tk_g1_tier">1 - 9 Jeton</span>
                 <strong>!ruzgar</strong>
-                <span>Yandan rüzgâr estirir</span>
+                <span data-i18n="guide_tk_g1_desc">Yandan rüzgâr estirir</span>
               </div>
               <div class="guide-gift-card">
-                <span class="guide-gift-tier">10 - 29 Elmas</span>
+                <span class="guide-gift-tier" data-i18n="guide_tk_g2_tier">10 - 29 Jeton</span>
                 <strong>!agir</strong>
-                <span>Ağır eşya yollar</span>
+                <span data-i18n="guide_tk_g2_desc">Ağır eşya yollar</span>
               </div>
               <div class="guide-gift-card">
-                <span class="guide-gift-tier">30 - 49 Elmas</span>
+                <span class="guide-gift-tier" data-i18n="guide_tk_g3_tier">30 - 49 Jeton</span>
                 <strong>!buz</strong>
-                <span>Buz Devri başlatır</span>
+                <span data-i18n="guide_tk_g3_desc">Buz Devri başlatır</span>
               </div>
               <div class="guide-gift-card">
-                <span class="guide-gift-tier">50 - 99 Elmas</span>
+                <span class="guide-gift-tier" data-i18n="guide_tk_g4_tier">50 - 99 Jeton</span>
                 <strong>!deprem</strong>
-                <span>Platformu sarsar</span>
+                <span data-i18n="guide_tk_g4_desc">Platformu sarsar</span>
               </div>
               <div class="guide-gift-card">
-                <span class="guide-gift-tier">100+ Elmas</span>
+                <span class="guide-gift-tier" data-i18n="guide_tk_g5_tier">100+ Jeton</span>
                 <strong>!dev</strong>
-                <span>Dev 1.45x eşya atar</span>
+                <span data-i18n="guide_tk_g5_desc">Dev 1.45x eşya atar</span>
               </div>
             </div>
             <div class="guide-footer-actions">
-              <button type="button" id="btn-guide-fill-tiktok" class="comic-btn active">ws://localhost:21213 Doldur</button>
-              <button type="button" id="btn-guide-apply-tiktok" class="comic-btn accent-pink">TikTok Seç ve Forma Dön</button>
+              <button type="button" id="btn-guide-fill-tiktok" class="comic-btn active" data-i18n="guide_tk_fill">ws://localhost:21213 Doldur</button>
+              <button type="button" id="btn-guide-apply-tiktok" class="comic-btn accent-pink" data-i18n="guide_tk_apply">TikTok Seç ve Forma Dön</button>
             </div>
           </div>
 
@@ -466,71 +518,71 @@
           <div id="guide-panel-obs" class="guide-panel hidden" role="tabpanel" aria-labelledby="guide-tab-obs">
             <div class="guide-cmd-grid">
               <div class="guide-cmd-card">
-                <div class="guide-cmd-title"><code class="guide-inline-code">!1</code> <code class="guide-inline-code">!2</code> <code class="guide-inline-code">!3</code> (Eşya Oylaması)</div>
-                <p>Her 10 saniyede çıkan 3 eşyadan birine oy verir; kazanan eşyanın üstünde izleyici adı yazar.</p>
+                <div class="guide-cmd-title" data-i18n="guide_cmd_vote_title">Eşya Oylaması: !1 / !2 / !3</div>
+                <p data-i18n="guide_cmd_vote_desc">Her 10 saniyede 3 eşya çıkar. En çok oy alan eşya sıradaki olarak izleyicinin adıyla düşer.</p>
               </div>
               <div class="guide-cmd-card">
-                <div class="guide-cmd-title">Olay Oylaması (10s Oylama + 8s Bekleme)</div>
-                <p>İzleyiciler olay komutu yazdığında 10s oylama başlar ve <strong>en çok oy alan olay</strong> çalışır.</p>
+                <div class="guide-cmd-title" data-i18n="guide_cmd_ev_title">Olay Oylaması (10s Oylama + 8s Bekleme)</div>
+                <p data-i18n="guide_cmd_ev_desc">İzleyiciler olay komutu yazdığında 10s oylama başlar ve en çok oy alan olay çalışır.</p>
               </div>
               <div class="guide-cmd-card">
-                <div class="guide-cmd-title"><code class="guide-inline-code">!ruzgar</code> / <code class="guide-inline-code">!firtina</code></div>
-                <p>Kuleyi sağa veya sola iten güçlü rüzgâr fırtınası başlatır.</p>
+                <div class="guide-cmd-title"><code class="guide-inline-code">!ruzgar</code> / <code class="guide-inline-code">!wind</code></div>
+                <p data-i18n="guide_cmd_wind_desc">7 sn sert yan rüzgâr estirerek kuleyi savurur.</p>
               </div>
               <div class="guide-cmd-card">
-                <div class="guide-cmd-title"><code class="guide-inline-code">!deprem</code> / <code class="guide-inline-code">!sarsinti</code></div>
-                <p>Platformu sallayıp tüm kulenin dengesini bozmaya çalışır.</p>
+                <div class="guide-cmd-title"><code class="guide-inline-code">!deprem</code> / <code class="guide-inline-code">!quake</code></div>
+                <p data-i18n="guide_cmd_quake_desc">5 sn platformu ve kamerayı sarsar.</p>
               </div>
               <div class="guide-cmd-card">
-                <div class="guide-cmd-title"><code class="guide-inline-code">!agir</code></div>
-                <p>Sıraya piyano, çapa veya buzdolabı gibi ağır eşya yollar.</p>
+                <div class="guide-cmd-title"><code class="guide-inline-code">!agir</code> / <code class="guide-inline-code">!heavy</code></div>
+                <p data-i18n="guide_cmd_heavy_desc">Sıraya piyano, çapa veya buzdolabı gibi ağır eşya yollar.</p>
               </div>
               <div class="guide-cmd-card">
-                <div class="guide-cmd-title"><code class="guide-inline-code">!buz</code> / <code class="guide-inline-code">!kaygan</code></div>
-                <p>8 saniye boyunca platformu ve eşyaları buz gibi kaygan yapar.</p>
+                <div class="guide-cmd-title"><code class="guide-inline-code">!buz</code> / <code class="guide-inline-code">!ice</code></div>
+                <p data-i18n="guide_cmd_ice_desc">8 sn platformu ve tüm eşyaları buz gibi kaygan yapar.</p>
               </div>
               <div class="guide-cmd-card">
-                <div class="guide-cmd-title"><code class="guide-inline-code">!zipla</code> / <code class="guide-inline-code">!sek</code></div>
-                <p>Platformu tramboline çevirip mevcut kuleyi yukarı zıplatır.</p>
+                <div class="guide-cmd-title"><code class="guide-inline-code">!zipla</code> / <code class="guide-inline-code">!bounce</code></div>
+                <p data-i18n="guide_cmd_bounce_desc">Kuleyi zıplatır ve 7 sn trambolin sekmesi açar.</p>
               </div>
               <div class="guide-cmd-card">
-                <div class="guide-cmd-title"><code class="guide-inline-code">!dev</code> / <code class="guide-inline-code">!buyuk</code></div>
-                <p>Sıradaki eşyayı 1.45x boyutta dev bir blok olarak yollar.</p>
+                <div class="guide-cmd-title"><code class="guide-inline-code">!dev</code> / <code class="guide-inline-code">!giant</code></div>
+                <p data-i18n="guide_cmd_giant_desc">Sıradaki sohbet eşyasını 1.45x dev boyuta büyütür.</p>
               </div>
               <div class="guide-cmd-card">
-                <div class="guide-cmd-title"><code class="guide-inline-code">!uzay</code> / <code class="guide-inline-code">!yercekimi</code></div>
-                <p>8 saniye boyunca Ay yerçekimi uygulayıp eşyaları hafifletir.</p>
+                <div class="guide-cmd-title"><code class="guide-inline-code">!uzay</code> / <code class="guide-inline-code">!space</code></div>
+                <p data-i18n="guide_cmd_space_desc">8 sn boyunca düşük Ay yerçekimi uygular.</p>
               </div>
               <div class="guide-cmd-card">
-                <div class="guide-cmd-title"><code class="guide-inline-code">!ters</code> / <code class="guide-inline-code">!karistir</code></div>
-                <p>7 saniye boyunca oyuncunun yön ve döndürme kontrollerini ters çevirir.</p>
+                <div class="guide-cmd-title"><code class="guide-inline-code">!ters</code> / <code class="guide-inline-code">!invert</code></div>
+                <p data-i18n="guide_cmd_invert_desc">7 sn sağ-sol ve döndürme kontrollerini tersine çevirir.</p>
               </div>
               <div class="guide-cmd-card is-help">
-                <div class="guide-cmd-title"><code class="guide-inline-code">!denge</code> / <code class="guide-inline-code">!kalkan</code> (Destek)</div>
-                <p>İzleyici yardımı: 7 saniye platformu sabitler ve tutuşu artırır!</p>
+                <div class="guide-cmd-title" data-i18n="guide_cmd_shield_title">!denge / !kalkan / !shield (Destek)</div>
+                <p data-i18n="guide_cmd_shield_desc">İzleyici yardımı: 7 saniye platformu sabitler ve tutuşu artırır!</p>
               </div>
             </div>
 
             <ol class="guide-step-list">
               <li class="guide-step">
                 <span class="guide-step-num">1</span>
-                <div class="guide-step-body">OBS Studio içinde <strong>Kaynaklar</strong> &gt; <strong>+ (Ekle)</strong> &gt; <strong>Tarayıcı (Browser)</strong> ekle.</div>
+                <div class="guide-step-body" data-i18n="guide_obs_s1">OBS Studio içinde Kaynaklar > + (Ekle) > Tarayıcı (Browser) ekle.</div>
               </li>
               <li class="guide-step">
                 <span class="guide-step-num">2</span>
-                <div class="guide-step-body">Genişlik <code class="guide-inline-code">1280</code>, Yükseklik <code class="guide-inline-code">720</code> (veya <code class="guide-inline-code">1920 x 1080</code>) ve kare hızını <code class="guide-inline-code">60 FPS</code> olarak ayarla.</div>
+                <div class="guide-step-body" data-i18n="guide_obs_s2">Genişlik 1280, Yükseklik 720 (veya 1920 x 1080) ve 60 FPS olarak ayarla.</div>
               </li>
               <li class="guide-step">
                 <span class="guide-step-num">3</span>
-                <div class="guide-step-body">Adres sonuna <code class="guide-inline-code">?obs=1</code> eklendiğinde arka plan tamamen şeffaf olur, menüler gizlenir ve yayın için büyük arayüz açılır.</div>
+                <div class="guide-step-body" data-i18n="guide_obs_s3">Adres sonuna ?obs=1 eklendiğinde arka plan şeffaf olur, menüler gizlenir ve yayın arayüzü açılır.</div>
               </li>
             </ol>
 
             <div class="guide-helper-box">
-              <div class="guide-helper-label">Canlı OBS Tarayıcı Kaynağı Linkin (Seçimine Göre Güncellenir):</div>
+              <div class="guide-helper-label" data-i18n="guide_obs_lbl">Canlı OBS Tarayıcı Kaynağı Linkin (Seçimine Göre Güncellenir):</div>
               <code id="guide-obs-url" class="guide-code">https://SENIN-SITEN.vercel.app/?obs=1</code>
               <div class="guide-helper-row">
-                <button type="button" id="btn-guide-copy-obs" class="comic-btn active">OBS Linkini Kopyala</button>
+                <button type="button" id="btn-guide-copy-obs" class="comic-btn active" data-i18n="guide_obs_copy">OBS Linkini Kopyala</button>
               </div>
             </div>
           </div>
@@ -540,10 +592,10 @@
       <!-- Pause Overlay -->
       <section id="pause-overlay" class="stage-overlay hidden obs-hide" role="dialog" aria-modal="true" aria-labelledby="pause-title">
         <div class="modal-card" style="width:min(360px, 90%); text-align:center;">
-          <h2 id="pause-title" style="margin:0;">Oyun Duraklatıldı</h2>
-          <button type="button" id="btn-resume" class="comic-btn accent-green" style="justify-content:center;">Devam Et</button>
-          <button type="button" id="btn-restart" class="comic-btn active" style="justify-content:center;">Yeniden Başlat</button>
-          <button type="button" id="btn-pause-menu" class="comic-btn" style="justify-content:center;">Ana Menü</button>
+          <h2 id="pause-title" data-i18n="pause_title" style="margin:0;">Oyun Duraklatıldı</h2>
+          <button type="button" id="btn-resume" class="comic-btn accent-green" data-i18n="btn_resume" style="justify-content:center;">Devam Et</button>
+          <button type="button" id="btn-restart" class="comic-btn active" data-i18n="btn_restart" style="justify-content:center;">Yeniden Başlat</button>
+          <button type="button" id="btn-pause-menu" class="comic-btn" data-i18n="btn_main_menu" style="justify-content:center;">Ana Menü</button>
         </div>
       </section>
 
@@ -552,39 +604,42 @@
         <div class="modal-card">
           <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
             <h2 id="end-title" style="margin:0; color:var(--c-pink-dark);">KULE ÇÖKTÜ!</h2>
-            <span id="end-replay-pill" class="topbar-badge">Yavaş Çekim Tekrar (5s)</span>
+            <span id="end-replay-pill" class="topbar-badge" data-i18n="end_replay_pill">Yavaş Çekim Tekrar (5s)</span>
           </div>
           <p id="end-subtitle" style="margin:0; font-weight:700; font-size:0.9rem;"></p>
           <div class="menu-stats-row" style="justify-content:flex-start;">
-            <div class="stat-badge"><span>Skor: <strong id="end-score">0</strong></span></div>
-            <div class="stat-badge" style="background:var(--c-teal-light);"><span>Tur: <strong id="end-round">1</strong></span></div>
-            <div class="stat-badge"><span>Rekor: <strong id="end-best">0</strong></span></div>
-            <div class="stat-badge" id="end-difficulty-badge"><span>Seviye: <strong id="end-difficulty">Orta</strong></span></div>
+            <div class="stat-badge"><span><span data-i18n="end_score_label">Skor:</span> <strong id="end-score">0</strong></span></div>
+            <div class="stat-badge" style="background:var(--c-teal-light);"><span><span data-i18n="end_round_label">Tur:</span> <strong id="end-round">1</strong></span></div>
+            <div class="stat-badge"><span><span data-i18n="end_best_label">Rekor:</span> <strong id="end-best">0</strong></span></div>
+            <div class="stat-badge" id="end-difficulty-badge"><span><span data-i18n="end_diff_label">Seviye:</span> <strong id="end-difficulty">Orta</strong></span></div>
           </div>
           <div id="end-new-record" class="stat-badge hidden" style="background:var(--c-yellow);">
             <img id="end-record-star" alt="Yeni Rekor" />
-            <span>YENİ REKOR!</span>
+            <span data-i18n="end_new_record">YENİ REKOR!</span>
           </div>
           <div class="btn-group obs-hide">
-            <button type="button" id="btn-play-again" class="comic-btn accent-pink" style="flex:1; justify-content:center;">Tekrar Oyna</button>
-            <button type="button" id="btn-end-menu" class="comic-btn" style="flex:1; justify-content:center;">Ana Menü</button>
+            <button type="button" id="btn-play-again" class="comic-btn accent-pink" data-i18n="btn_play_again" style="flex:1; justify-content:center;">Tekrar Oyna</button>
+            <button type="button" id="btn-end-menu" class="comic-btn" data-i18n="btn_main_menu" style="flex:1; justify-content:center;">Ana Menü</button>
           </div>
         </div>
       </section>
 
       <!-- Low-FPS Auto Suggestion -->
       <div id="low-fx-prompt" class="low-fx-prompt hidden obs-hide" role="status">
-        <span>Kare hızı düşük görünüyor. Düşük efekt modu açılsın mı?</span>
-        <button type="button" id="btn-enable-lowfx" class="comic-btn accent-green">Aç</button>
-        <button type="button" id="btn-dismiss-lowfx" class="comic-btn">Kapat</button>
+        <span data-i18n="lowfx_prompt">Kare hızı düşük görünüyor. Düşük efekt modu açılsın mı?</span>
+        <button type="button" id="btn-enable-lowfx" class="comic-btn accent-green" data-i18n="btn_enable">Aç</button>
+        <button type="button" id="btn-dismiss-lowfx" class="comic-btn" data-i18n="btn_close">Kapat</button>
       </div>
     </div>
   </main>
 
   <!-- Relative game scripts + local Matter.js with CDN fallback -->
   <script src="js/items.js"></script>
+  <script src="js/i18n.js"></script>
   <script src="js/art.js"></script>
   <script src="js/audio.js"></script>
+  <script src="js/achievements.js"></script>
+  <script src="js/gamepad.js"></script>
   <script src="js/physics.js"></script>
   <script src="js/chat.js"></script>
   <script src="js/ui.js"></script>
@@ -597,7 +652,10 @@
         } else {
           var statusEl = document.getElementById('loading-status-text');
           if (statusEl) {
-            statusEl.textContent = 'Fizik motoru yüklenemedi. Lütfen sayfayı yenileyin.';
+            statusEl.textContent =
+              window.YigYik && window.YigYik.I18n
+                ? window.YigYik.I18n.t('loading_error')
+                : 'Fizik motoru yüklenemedi. Lütfen sayfayı yenileyin.';
           }
         }
       }

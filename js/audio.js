@@ -174,6 +174,27 @@
         });
       }
     },
+    playAchievement: function () {
+      var notes = [523.25, 659.25, 783.99, 1046.5];
+      for (var i = 0; i < notes.length; i++) {
+        playTone({
+          type: 'triangle',
+          freqStart: notes[i],
+          freqEnd: notes[i] * 1.015,
+          duration: 0.15,
+          delay: i * 0.06,
+          gain: 0.13
+        });
+      }
+      playTone({
+        type: 'sine',
+        freqStart: 1318.5,
+        freqEnd: 1567.98,
+        duration: 0.24,
+        delay: 0.21,
+        gain: 0.09
+      });
+    },
     playLifeLost: function () {
       playTone({ type: 'sawtooth', freqStart: 340, freqEnd: 240, duration: 0.16, gain: 0.09 });
       playTone({ type: 'sawtooth', freqStart: 230, freqEnd: 135, duration: 0.24, delay: 0.15, gain: 0.09 });

@@ -1,0 +1,56 @@
+{
+  "name": "yig-ve-yik",
+  "version": "1.0.0",
+  "description": "YIG & YIK (Stack & Smash) - 2D Physics Tower Game with Twitch, Kick & TikTok Chat Integration",
+  "main": "desktop/main.js",
+  "author": "Yusuf Basaran",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "obs-server": "node desktop/obs-server.js",
+    "build:win": "electron-builder --win nsis portable",
+    "build:linux": "electron-builder --linux AppImage tar.gz",
+    "build:mac": "electron-builder --mac dmg"
+  },
+  "optionalDependencies": {
+    "steamworks.js": "^0.3.0"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.yusufbasaran.yigveyik",
+    "productName": "YIG & YIK",
+    "asar": true,
+    "files": [
+      "index.html",
+      "style.css",
+      "art-preview.html",
+      "js/**/*",
+      "vendor/**/*",
+      "desktop/**/*",
+      "!scratch/**/*",
+      "!tools/**/*"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "tar.gz"
+      ],
+      "category": "Game"
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "category": "public.app-category.arcade-games"
+    }
+  }
+}

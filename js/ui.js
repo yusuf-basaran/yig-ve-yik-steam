@@ -8,32 +8,26 @@
     return document.getElementById(id);
   }
 
-  var PLATFORM_META = {
-    twitch: {
-      label: 'Twitch',
-      iconKey: 'icon_platform_twitch',
-      placeholder: 'Twitch kanal adı (ör: elraenn)',
-      bridgePlaceholder: 'Özel WebSocket köprüsü (isteğe bağlı)',
-      hint: 'Twitch: Kanal adını yazman yeterli, şifre veya OAuth gerekmez.',
-      showBridge: false
-    },
-    kick: {
-      label: 'Kick',
-      iconKey: 'icon_platform_kick',
-      placeholder: 'Kick kanal adı / ID',
-      bridgePlaceholder: 'İsteğe bağlı WS köprüsü (CORS engeli çıkarsa)',
-      hint: 'Kick: Kanal adını veya doğrudan Chatroom ID gir. Tarayıcı CORS engellerse Chatroom ID ya da WS köprüsü kullan.',
-      showBridge: true
-    },
-    tiktok: {
-      label: 'TikTok',
-      iconKey: 'icon_platform_tiktok',
-      placeholder: 'TikTok kullanıcı adı (@örnek)',
-      bridgePlaceholder: 'Köprü WS (TikFinity: ws://localhost:21213)',
-      hint: 'TikTok: TikFinity / IndoFinity / Social Stream Ninja yerel WS köprüsüyle bağlanır. Hediyeler de sabotaj tetikler!',
-      showBridge: true
+  function t(key, vars) {
+    if (YigYik.I18n && typeof YigYik.I18n.t === 'function') {
+      return YigYik.I18n.t(key, vars);
     }
-  };
+    return key;
+  }
+
+  function getPlatformMeta(plat) {
+    if (YigYik.I18n && typeof YigYik.I18n.getPlatformMeta === 'function') {
+      return YigYik.I18n.getPlatformMeta(plat);
+    }
+    return {
+      label: plat === 'kick' ? 'Kick' : plat === 'tiktok' ? 'TikTok' : 'Twitch',
+      iconKey: 'icon_platform_' + (plat === 'kick' || plat === 'tiktok' ? plat : 'twitch'),
+      placeholder: '',
+      bridgePlaceholder: '',
+      hint: '',
+      showBridge: plat !== 'twitch'
+    };
+  }
 
   function normalizePlatform(raw) {
     if (YigYik.Chat && typeof YigYik.Chat.sanitizePlatform === 'function') {
@@ -60,8 +54,17 @@
     var selectedDifficulty = 'medium';
     var activeGuideTab = 'twitch';
     var lastChatPlatform = 'twitch';
+    var lastChatState = { status: 'idle', detail: '', platform: 'twitch' };
+    var lastHudData = null;
+    var lastEndSummary = null;
     var chatGuideOpen = false;
     var settingsOpen = false;
+    var achievementsOpen = false;
+    var desktopObsBaseUrl = '';
+    var steamStatusCache = null;
+    var bannerQueue = [];
+    var bannerTimer = null;
+    var bannerActive = false;
 
     var els = {
       loadingScreen: $('loading-screen'),
@@ -91,6 +94,11 @@
       btnPause: $('btn-pause'),
       hudToast: $('hud-toast'),
 
+      achBanner: $('achievement-banner'),
+      achBannerIcon: $('ach-banner-icon'),
+      achBannerTitle: $('ach-banner-title'),
+      achBannerDesc: $('ach-banner-desc'),
+
       votePanel: $('vote-panel'),
       voteIcon: $('vote-icon'),
       votePlatformBadge: $('vote-platform-badge'),
@@ -116,6 +124,15 @@
       btnIgnoreRotate: $('btn-ignore-rotate'),
 
       menuOverlay: $('menu-overlay'),
+      menuGamepadPill: $('menu-gamepad-pill'),
+      menuGamepadIcon: $('menu-gamepad-icon'),
+      menuGamepadText: $('menu-gamepad-text'),
+      btnMenuAchievements: $('btn-menu-achievements'),
+      menuMedalIcon: $('menu-medal-icon'),
+      menuAchCount: $('menu-ach-count'),
+      btnLangToggle: $('btn-lang-toggle'),
+      menuGlobeIcon: $('menu-globe-icon'),
+      btnLangLabel: $('btn-lang-label'),
       menuLogo: $('menu-logo'),
       menuBestScore: $('menu-best-score'),
       menuDailyBest: $('menu-daily-best'),
@@ -156,6 +173,7 @@
       setStreamer: $('set-streamer'),
       setLowFx: $('set-lowfx'),
       setHitbox: $('set-hitbox'),
+      setLang: $('set-lang'),
       setDifficulty: $('set-difficulty'),
       setTouch: $('set-touch'),
       setPlatform: $('set-platform'),
@@ -169,6 +187,13 @@
       btnSetConnect: $('btn-set-connect'),
       btnSetDisconnect: $('btn-set-disconnect'),
       btnSettingsClose: $('btn-settings-close'),
+
+      achievementsOverlay: $('achievements-overlay'),
+      achHeaderIcon: $('ach-header-icon'),
+      achProgressPill: $('ach-progress-pill'),
+      btnAchClose: $('btn-ach-close'),
+      achSteamBadge: $('ach-steam-badge'),
+      achievementsGrid: $('achievements-grid'),
 
       chatGuideOverlay: $('chat-guide-overlay'),
       guideHeaderIcon: $('guide-header-icon'),
@@ -233,6 +258,10 @@
       if (els.menuTrophyIcon && uris.icon_trophy) els.menuTrophyIcon.src = uris.icon_trophy;
       if (els.menuStarIcon && uris.icon_star) els.menuStarIcon.src = uris.icon_star;
       if (els.menuChatIcon && uris.icon_chat) els.menuChatIcon.src = uris.icon_chat;
+      if (els.menuMedalIcon && uris.icon_medal) els.menuMedalIcon.src = uris.icon_medal;
+      if (els.achHeaderIcon && uris.icon_medal) els.achHeaderIcon.src = uris.icon_medal;
+      if (els.menuGamepadIcon && uris.icon_gamepad) els.menuGamepadIcon.src = uris.icon_gamepad;
+      if (els.menuGlobeIcon && uris.icon_globe) els.menuGlobeIcon.src = uris.icon_globe;
       if (els.endRecordStar && uris.icon_star) els.endRecordStar.src = uris.icon_star;
       if (els.menuSigIcon && uris.icon_signature) els.menuSigIcon.src = uris.icon_signature;
       if (els.watermarkSigIcon && uris.icon_signature) els.watermarkSigIcon.src = uris.icon_signature;
@@ -246,7 +275,6 @@
           els.menuCreditLink.href = credits.url;
         }
         if (els.menuCreditText && credits.displayName) {
-          els.menuCreditText.innerHTML = 'Tasarım &amp; Kod: <strong></strong>';
           var strong = els.menuCreditText.querySelector('strong');
           if (strong) strong.textContent = credits.displayName;
         }
@@ -290,7 +318,7 @@
               '<span class="vote-cmd">!' + (j + 1) + '</span>' +
               '<span class="vote-count">0</span>' +
             '</div>' +
-            '<img class="vote-item-img" alt="Eşya" />' +
+            '<img class="vote-item-img" alt="Item" />' +
             '<div class="vote-item-name">-</div>' +
             '<div class="vote-bar-track"><div class="vote-bar-fill"></div></div>';
           els.voteCards.appendChild(card);
@@ -317,7 +345,7 @@
           var chip = document.createElement('div');
           chip.className = 'event-chip' + (def.kind === 'help' ? ' is-help' : '');
           chip.setAttribute('data-event-id', def.id);
-          chip.title = def.label;
+          chip.title = (YigYik.I18n && YigYik.I18n.getEventLabel(def.id)) || def.label;
 
           var top = document.createElement('div');
           top.className = 'event-chip-top';
@@ -348,6 +376,11 @@
           });
         }
       }
+
+      updateAchievementCount();
+      if (YigYik.I18n && typeof YigYik.I18n.applyDom === 'function') {
+        YigYik.I18n.applyDom(document);
+      }
     }
 
     function setLoadingProgress(loaded, total) {
@@ -356,7 +389,9 @@
         els.loadingBarFill.style.width = pct + '%';
       }
       if (els.loadingStatusText) {
-        els.loadingStatusText.textContent = 'Çizimler yükleniyor (' + loaded + '/' + total + ')...';
+        var isEn = YigYik.I18n && YigYik.I18n.getLang() === 'en';
+        var prefix = isEn ? 'Loading artwork' : 'Çizimler yükleniyor';
+        els.loadingStatusText.textContent = prefix + ' (' + loaded + '/' + total + ')...';
       }
     }
 
@@ -380,6 +415,146 @@
       }
     }
 
+    function setGamepadStatus(connected, label) {
+      if (!els.menuGamepadPill) return;
+      els.menuGamepadPill.classList.toggle('hidden', !connected);
+      if (connected) {
+        els.menuGamepadPill.title = label || t('gamepad_connected_pill');
+        if (els.menuGamepadText) {
+          els.menuGamepadText.textContent = t('gamepad_connected_pill');
+        }
+      }
+    }
+
+    function updateAchievementCount() {
+      var sum =
+        YigYik.Achievements && typeof YigYik.Achievements.getSummary === 'function'
+          ? YigYik.Achievements.getSummary()
+          : { unlocked: 0, total: 12 };
+      var countStr = sum.unlocked + '/' + sum.total;
+      if (els.menuAchCount) {
+        els.menuAchCount.textContent = countStr;
+      }
+      if (els.achProgressPill) {
+        els.achProgressPill.textContent = sum.unlocked + ' / ' + sum.total;
+      }
+    }
+
+    function renderAchievements(steamStatus) {
+      if (steamStatus !== undefined) {
+        steamStatusCache = steamStatus;
+      }
+      updateAchievementCount();
+
+      if (els.achSteamBadge) {
+        var isSteam = !!(steamStatusCache && steamStatusCache.active);
+        els.achSteamBadge.classList.toggle('is-steam', isSteam);
+        if (isSteam) {
+          els.achSteamBadge.textContent = t('ach_steam_connected', {
+            user: steamStatusCache.personaName || 'Steam'
+          });
+        } else if (global.YigYikDesktop && global.YigYikDesktop.isDesktop) {
+          els.achSteamBadge.textContent = t('ach_steam_ready');
+        } else {
+          els.achSteamBadge.textContent = t('ach_local_mode');
+        }
+      }
+
+      if (!els.achievementsGrid || !YigYik.Achievements) return;
+      var items = YigYik.Achievements.getAll();
+      els.achievementsGrid.innerHTML = '';
+
+      for (var i = 0; i < items.length; i++) {
+        var ach = items[i];
+        var card = document.createElement('div');
+        card.className = 'ach-card' + (ach.unlocked ? ' unlocked' : '');
+
+        var icon = document.createElement('img');
+        icon.className = 'ach-card-icon';
+        icon.alt = '';
+        icon.src = Art.dataUris[ach.icon] || Art.dataUris.icon_medal || '';
+
+        var body = document.createElement('div');
+        body.className = 'ach-card-body';
+
+        var top = document.createElement('div');
+        top.className = 'ach-card-top';
+
+        var title = document.createElement('div');
+        title.className = 'ach-card-title';
+        title.textContent = t('ach_' + ach.id + '_title');
+
+        var badge = document.createElement('span');
+        badge.className = 'ach-card-status';
+        badge.textContent = ach.unlocked ? t('ach_unlocked_tag') : t('ach_locked_tag');
+
+        top.appendChild(title);
+        top.appendChild(badge);
+
+        var desc = document.createElement('div');
+        desc.className = 'ach-card-desc';
+        desc.textContent = t('ach_' + ach.id + '_desc');
+
+        body.appendChild(top);
+        body.appendChild(desc);
+
+        card.appendChild(icon);
+        card.appendChild(body);
+        els.achievementsGrid.appendChild(card);
+      }
+    }
+
+    function setAchievementsOpen(open, steamStatus) {
+      achievementsOpen = !!open;
+      if (els.achievementsOverlay) {
+        els.achievementsOverlay.classList.toggle('hidden', !achievementsOpen);
+      }
+      if (achievementsOpen) {
+        renderAchievements(steamStatus);
+      }
+    }
+
+    function pumpBannerQueue() {
+      if (bannerActive || !bannerQueue.length || !els.achBanner) return;
+      var nextAch = bannerQueue.shift();
+      bannerActive = true;
+      if (els.achBannerIcon) {
+        els.achBannerIcon.src = Art.dataUris[nextAch.icon] || Art.dataUris.icon_medal || '';
+      }
+      if (els.achBannerTitle) {
+        els.achBannerTitle.textContent = t('ach_' + nextAch.id + '_title');
+      }
+      if (els.achBannerDesc) {
+        els.achBannerDesc.textContent = t('ach_' + nextAch.id + '_desc');
+      }
+      els.achBanner.classList.remove('hidden');
+      if (bannerTimer) {
+        global.clearTimeout(bannerTimer);
+      }
+      bannerTimer = global.setTimeout(function () {
+        if (els.achBanner) {
+          els.achBanner.classList.add('hidden');
+        }
+        bannerActive = false;
+        pumpBannerQueue();
+      }, 3400);
+    }
+
+    function showAchievementBanner(ach) {
+      if (!ach || !ach.id) return;
+      updateAchievementCount();
+      if (achievementsOpen) {
+        renderAchievements();
+      }
+      bannerQueue.push(ach);
+      pumpBannerQueue();
+    }
+
+    function setDesktopObsBaseUrl(url) {
+      desktopObsBaseUrl = String(url || '').trim();
+      updateObsPreviewUrl();
+    }
+
     function updateLives(lives, maxLives) {
       if (!els.hudHearts) return;
       var total = Math.max(1, maxLives || 3);
@@ -389,7 +564,7 @@
         for (var hIdx = 0; hIdx < total; hIdx++) {
           var heartImg = document.createElement('img');
           heartImg.className = 'hud-heart';
-          heartImg.alt = 'Can';
+          heartImg.alt = 'Heart';
           els.hudHearts.appendChild(heartImg);
         }
         imgs = els.hudHearts.querySelectorAll('img');
@@ -412,13 +587,18 @@
     }
 
     function updateHud(data) {
-      if (els.hudRound) els.hudRound.textContent = 'TUR ' + data.round;
+      lastHudData = data || null;
+      if (els.hudRound) els.hudRound.textContent = t('hud_round_badge', { round: data.round });
       if (els.hudDifficulty && data.difficultyId) {
-        els.hudDifficulty.textContent = data.difficultyLabel || 'Orta';
+        var diffTxt =
+          (YigYik.I18n && YigYik.I18n.getDifficultyLabel(data.difficultyId)) ||
+          data.difficultyLabel ||
+          t('diff_medium_label');
+        els.hudDifficulty.textContent = diffTxt;
         els.hudDifficulty.className = 'hud-diff-badge diff-' + data.difficultyId;
       }
       if (els.hudScore) els.hudScore.textContent = String(data.score);
-      if (els.hudBest) els.hudBest.textContent = 'En Yüksek: ' + data.bestScore;
+      if (els.hudBest) els.hudBest.textContent = t('hud_best_sub', { val: data.bestScore });
       if (els.hudTimerText) {
         els.hudTimerText.textContent = formatTime(data.timeLeft);
         els.hudTimerText.classList.toggle('urgent', data.timeLeft <= 15);
@@ -439,60 +619,72 @@
           els.hudNextImg.src = uri;
           els.hudNextImg.setAttribute('data-item-id', data.nextItem.id);
         }
-        els.hudNextName.textContent = data.nextItem.name;
+        els.hudNextName.textContent =
+          (YigYik.I18n && YigYik.I18n.getItemName(data.nextItem)) || data.nextItem.name;
       }
 
       if (els.hudModifiers) {
         var tags = [];
-        if (data.windLabel) tags.push('<span class="mod-chip wind">' + data.windLabel + '</span>');
-        if (data.slippery) tags.push('<span class="mod-chip slip">Kaygan Zemin</span>');
+        if (data.windDir) {
+          tags.push('<span class="mod-chip wind">' + t(data.windDir > 0 ? 'hud_wind_right' : 'hud_wind_left') + '</span>');
+        } else if (data.windLabel) {
+          tags.push('<span class="mod-chip wind">' + data.windLabel + '</span>');
+        }
+        if (data.slippery) tags.push('<span class="mod-chip slip">' + t('hud_mod_slip') + '</span>');
         if (data.quakeActive) {
           var qt = data.quakeTime > 0 ? ' ' + Math.ceil(data.quakeTime) + 's' : '';
-          tags.push('<span class="mod-chip quake">Deprem' + qt + '!</span>');
+          tags.push('<span class="mod-chip quake">' + t('hud_mod_quake', { time: qt }) + '</span>');
         }
         if (data.iceActive) {
-          tags.push('<span class="mod-chip ice">Buz Devri ' + Math.ceil(data.iceTime || 0) + 's</span>');
+          tags.push('<span class="mod-chip ice">' + t('hud_mod_ice', { time: Math.ceil(data.iceTime || 0) }) + '</span>');
         }
         if (data.bouncyActive) {
-          tags.push('<span class="mod-chip bounce">Trambolin ' + Math.ceil(data.bouncyTime || 0) + 's</span>');
+          tags.push('<span class="mod-chip bounce">' + t('hud_mod_bounce', { time: Math.ceil(data.bouncyTime || 0) }) + '</span>');
         }
         if (data.spaceActive) {
-          tags.push('<span class="mod-chip space">Ay Yerçekimi ' + Math.ceil(data.spaceTime || 0) + 's</span>');
+          tags.push('<span class="mod-chip space">' + t('hud_mod_space', { time: Math.ceil(data.spaceTime || 0) }) + '</span>');
         }
         if (data.invertActive) {
-          tags.push('<span class="mod-chip invert">Ters Kontrol ' + Math.ceil(data.invertTime || 0) + 's</span>');
+          tags.push('<span class="mod-chip invert">' + t('hud_mod_invert', { time: Math.ceil(data.invertTime || 0) }) + '</span>');
         }
         if (data.shieldActive) {
-          tags.push('<span class="mod-chip shield">Kalkan ' + Math.ceil(data.shieldTime || 0) + 's</span>');
+          tags.push('<span class="mod-chip shield">' + t('hud_mod_shield', { time: Math.ceil(data.shieldTime || 0) }) + '</span>');
         }
-        if (data.heavyQueued) tags.push('<span class="mod-chip heavy">Ağır Eşya!</span>');
-        if (data.giantQueued) tags.push('<span class="mod-chip giant">Dev Eşya!</span>');
+        if (data.heavyQueued) tags.push('<span class="mod-chip heavy">' + t('hud_mod_heavy') + '</span>');
+        if (data.giantQueued) tags.push('<span class="mod-chip giant">' + t('hud_mod_giant') + '</span>');
         els.hudModifiers.innerHTML = tags.join('');
       }
     }
 
     function updateChatStatus(status, detail, platform) {
-      if (!els.chatStatus || !els.chatStatusText) return;
       var plat = normalizePlatform(platform || selectedPlatform);
-      var platLabel = (PLATFORM_META[plat] && PLATFORM_META[plat].label) || 'Twitch';
+      lastChatState = { status: status, detail: detail || '', platform: plat };
+      if (!els.chatStatus || !els.chatStatusText) return;
+      var platMeta = getPlatformMeta(plat);
+      var platLabel = platMeta.label || 'Twitch';
       lastChatPlatform = plat;
       if (status === 'idle') {
         els.chatStatus.className = 'chat-pill status-idle hidden';
-        els.chatStatusText.textContent = 'Sohbet: Kapalı';
+        els.chatStatusText.textContent = t('chat_off');
         if (els.btnHudChatGuide) {
           els.btnHudChatGuide.classList.remove('needs-help');
-          els.btnHudChatGuide.textContent = '?';
+          els.btnHudChatGuide.textContent = t('chat_help_short');
         }
         return;
       }
       els.chatStatus.className = 'chat-pill status-' + status + ' plat-' + plat;
-      var label = 'Sohbet: Kapalı';
-      if (status === 'connecting') label = platLabel + ' bağlanıyor...';
-      else if (status === 'connected') label = platLabel + ' Canlı ' + (detail || '');
-      else if (status === 'reconnecting') label = platLabel + ' yeniden bağlanıyor (' + (detail || '...') + ')';
-      else if (status === 'cors_hint') label = 'Kick: ' + (detail || 'Chatroom ID / köprü gerekli');
-      else if (status === 'bridge_wait') label = platLabel + ': Köprü WS bekleniyor';
-      else if (status === 'error') label = platLabel + ' bağlantı hatası';
+      var label = t('chat_off');
+      if (status === 'connecting') label = t('chat_connecting', { plat: platLabel });
+      else if (status === 'connected') label = t('chat_connected', { plat: platLabel, detail: detail || '' });
+      else if (status === 'reconnecting') {
+        label = t('chat_reconnecting', { plat: platLabel, detail: detail || '...' });
+      } else if (status === 'cors_hint') {
+        label = t('chat_cors_hint', { detail: detail || t('chat_cors_detail_default') });
+      } else if (status === 'bridge_wait') {
+        label = t('chat_bridge_wait', { plat: platLabel });
+      } else if (status === 'error') {
+        label = t('chat_error', { plat: platLabel });
+      }
       els.chatStatusText.textContent = label;
       if (els.btnHudChatGuide) {
         var needsHelp =
@@ -501,7 +693,7 @@
           status === 'reconnecting' ||
           status === 'error';
         els.btnHudChatGuide.classList.toggle('needs-help', needsHelp);
-        els.btnHudChatGuide.textContent = needsHelp ? 'Rehber ?' : '?';
+        els.btnHudChatGuide.textContent = needsHelp ? t('chat_help_needs') : t('chat_help_short');
       }
     }
 
@@ -511,7 +703,7 @@
       if (!visible || !poll) return;
 
       var plat = normalizePlatform(poll.platform || selectedPlatform);
-      var meta = PLATFORM_META[plat] || PLATFORM_META.twitch;
+      var meta = getPlatformMeta(plat);
       els.votePanel.classList.remove('plat-twitch', 'plat-kick', 'plat-tiktok');
       els.votePanel.classList.add('plat-' + plat);
 
@@ -540,7 +732,7 @@
           el.img.src = uri;
           el.img.setAttribute('data-item-id', opt.id);
         }
-        el.name.textContent = opt.name;
+        el.name.textContent = (YigYik.I18n && YigYik.I18n.getItemName(opt)) || opt.name;
         el.count.textContent = String(count);
         el.fill.style.width = share + '%';
       }
@@ -549,13 +741,16 @@
       if (ep) {
         if (els.eventVoteStatus) {
           if (ep.phase === 'voting') {
-            els.eventVoteStatus.textContent = Math.ceil(ep.timeLeft) + 's • ' + ep.totalVotes + ' oy';
+            els.eventVoteStatus.textContent = t('event_vote_voting', {
+              sec: Math.ceil(ep.timeLeft),
+              total: ep.totalVotes
+            });
             els.eventVoteStatus.className = 'event-vote-status voting';
           } else if (ep.phase === 'cooldown') {
-            els.eventVoteStatus.textContent = 'Bekleme ' + Math.ceil(ep.cooldownLeft) + 's';
+            els.eventVoteStatus.textContent = t('event_vote_cooldown', { sec: Math.ceil(ep.cooldownLeft) });
             els.eventVoteStatus.className = 'event-vote-status cooldown';
           } else {
-            els.eventVoteStatus.textContent = 'Komut yaz!';
+            els.eventVoteStatus.textContent = t('event_vote_ready');
             els.eventVoteStatus.className = 'event-vote-status ready';
           }
         }
@@ -605,16 +800,30 @@
     }
 
     function showEndOverlay(summary) {
-      if (els.endTitle) els.endTitle.textContent = summary.title || 'KULE ÇÖKTÜ!';
-      if (els.endSubtitle) els.endSubtitle.textContent = summary.subtitle || '';
-      if (els.endScore) els.endScore.textContent = String(summary.score || 0);
-      if (els.endRound) els.endRound.textContent = String(summary.round || 1);
-      if (els.endBest) els.endBest.textContent = String(summary.bestScore || 0);
-      if (els.endDifficulty && summary.difficultyLabel) {
-        els.endDifficulty.textContent = summary.difficultyLabel;
+      var s = summary || {};
+      lastEndSummary = s;
+      if (els.endTitle) els.endTitle.textContent = s.title || t('end_title_default');
+      if (els.endSubtitle) {
+        if (s.endReason === 'timeout') {
+          els.endSubtitle.textContent = t('end_subtitle_timeout');
+        } else if (s.endReason === 'lives') {
+          els.endSubtitle.textContent = t('end_subtitle_lives', { maxLives: s.maxLives || 3 });
+        } else {
+          els.endSubtitle.textContent = s.subtitle || t('end_subtitle_default');
+        }
       }
-      if (els.endNewRecord) els.endNewRecord.classList.toggle('hidden', !summary.isNewRecord);
-      if (els.endReplayPill) els.endReplayPill.classList.toggle('hidden', !summary.replayActive);
+      if (els.endScore) els.endScore.textContent = String(s.score || 0);
+      if (els.endRound) els.endRound.textContent = String(s.round || 1);
+      if (els.endBest) els.endBest.textContent = String(s.bestScore || 0);
+      if (els.endDifficulty) {
+        var dTxt =
+          s.difficultyId && YigYik.I18n
+            ? YigYik.I18n.getDifficultyLabel(s.difficultyId)
+            : s.difficultyLabel;
+        if (dTxt) els.endDifficulty.textContent = dTxt;
+      }
+      if (els.endNewRecord) els.endNewRecord.classList.toggle('hidden', !s.isNewRecord);
+      if (els.endReplayPill) els.endReplayPill.classList.toggle('hidden', !s.replayActive);
       showScreen('end');
     }
 
@@ -657,9 +866,9 @@
           ok = false;
         }
         document.body.removeChild(ta);
-        showToast(ok ? successMsg : 'Kopyalanamadı — metni elle seçip kopyala', ok ? 'win' : 'danger');
+        showToast(ok ? successMsg : t('toast_copy_fail'), ok ? 'win' : 'danger');
       } catch (err2) {
-        showToast('Kopyalanamadı — metni elle seçip kopyala', 'danger');
+        showToast(t('toast_copy_fail'), 'danger');
       }
     }
 
@@ -692,20 +901,24 @@
       var rawVal = els.guideKickSlug ? els.guideKickSlug.value : '';
       var slug = sanitizeKickSlugForApi(rawVal);
       var isNumericId = /^\d{4,}$/.test(slug);
-      var displaySlug = !slug || isNumericId ? 'kanaladi' : slug;
+      var isEn = YigYik.I18n && YigYik.I18n.getLang() === 'en';
+      var displaySlug = !slug || isNumericId ? (isEn ? 'channel' : 'kanaladi') : slug;
       if (els.guideKickApiUrl) {
         els.guideKickApiUrl.textContent = 'https://kick.com/api/v2/channels/' + displaySlug;
       }
       if (els.guideKickHelperNote) {
         if (isNumericId) {
-          els.guideKickHelperNote.textContent =
-            'Girdiğin sayı (' + slug + ') zaten bir Chatroom ID gibi görünüyor! Bunu doğrudan Kick kanal kutusuna yazabilirsin.';
+          els.guideKickHelperNote.textContent = isEn
+            ? 'That number (' + slug + ') already looks like a Chatroom ID! Paste it directly in the Kick channel box.'
+            : 'Girdiğin sayı (' + slug + ') zaten bir Chatroom ID gibi görünüyor! Bunu doğrudan Kick kanal kutusuna yazabilirsin.';
         } else if (slug) {
-          els.guideKickHelperNote.textContent =
-            '"API Sayfasını Aç" ile açılan metinde "chatroom":{"id":123456} sayısını bul ve kanal kutusuna yapıştır.';
+          els.guideKickHelperNote.textContent = isEn
+            ? 'Click "Open Kick API", find "chatroom":{"id":123456} on the page, and paste it in the channel box.'
+            : '"API Sayfasını Aç" ile açılan metinde "chatroom":{"id":123456} sayısını bul ve kanal kutusuna yapıştır.';
         } else {
-          els.guideKickHelperNote.textContent =
-            'Kanal adını yaz, API sayfasını aç ve açılan sayfada "chatroom":{"id":123456} sayısını al.';
+          els.guideKickHelperNote.textContent = isEn
+            ? 'Type your channel slug, open the API page, and copy the "chatroom":{"id":123456} number.'
+            : 'Kanal adını yaz, API sayfasını aç ve açılan sayfada "chatroom":{"id":123456} sayısını al.';
         }
       }
       return { slug: slug, isNumericId: isNumericId };
@@ -713,10 +926,15 @@
 
     function buildObsPreviewUrl() {
       var loc = global.location;
-      var base =
-        loc && (loc.protocol === 'http:' || loc.protocol === 'https:')
-          ? loc.origin + loc.pathname
-          : 'https://SENIN-SITEN.vercel.app/';
+      var isEn = YigYik.I18n && YigYik.I18n.getLang() === 'en';
+      var base = '';
+      if (desktopObsBaseUrl) {
+        base = desktopObsBaseUrl;
+      } else if (loc && (loc.protocol === 'http:' || loc.protocol === 'https:')) {
+        base = loc.origin + loc.pathname;
+      } else {
+        base = isEn ? 'https://YOUR-SITE.vercel.app/' : 'https://SENIN-SITEN.vercel.app/';
+      }
       var qs = new URLSearchParams();
       qs.set('obs', '1');
 
@@ -741,6 +959,9 @@
       }
       if (selectedDifficulty && selectedDifficulty !== 'medium') {
         qs.set('difficulty', selectedDifficulty);
+      }
+      if (isEn) {
+        qs.set('lang', 'en');
       }
       return base + '?' + qs.toString();
     }
@@ -833,14 +1054,18 @@
       if (els.setDifficulty && els.setDifficulty.value !== diffId) {
         els.setDifficulty.value = diffId;
       }
-      if (els.diffSummaryText && diffCfg && diffCfg.summary) {
-        els.diffSummaryText.textContent = diffCfg.summary;
+      if (els.diffSummaryText) {
+        var sumTxt =
+          (YigYik.I18n && YigYik.I18n.getDifficultySummary(diffId)) ||
+          (diffCfg && diffCfg.summary) ||
+          '';
+        els.diffSummaryText.textContent = sumTxt;
       }
       updateObsPreviewUrl();
     }
 
     function updateClearButtonsState() {
-      var meta = PLATFORM_META[selectedPlatform] || PLATFORM_META.twitch;
+      var meta = getPlatformMeta(selectedPlatform);
       var hasCh = Boolean(
         (els.twitchInput && els.twitchInput.value.trim()) ||
         (els.setChannel && els.setChannel.value.trim())
@@ -868,7 +1093,7 @@
 
     function setSelectedPlatform(platform) {
       selectedPlatform = normalizePlatform(platform);
-      var meta = PLATFORM_META[selectedPlatform] || PLATFORM_META.twitch;
+      var meta = getPlatformMeta(selectedPlatform);
 
       var tabs = [
         { el: els.platBtnTwitch, id: 'twitch' },
@@ -896,10 +1121,10 @@
         els.chatPlatformHint.textContent = meta.hint;
       }
       if (els.btnMenuChatGuideLabel) {
-        els.btnMenuChatGuideLabel.textContent = meta.label + ' Nasıl Bağlanır?';
+        els.btnMenuChatGuideLabel.textContent = t('plat_guide_how', { plat: meta.label });
       }
       if (els.btnSetChatGuideLabel) {
-        els.btnSetChatGuideLabel.textContent = meta.label + ' Rehberi';
+        els.btnSetChatGuideLabel.textContent = t('plat_guide_short', { plat: meta.label });
       }
       if (els.menuBridgeRow) {
         els.menuBridgeRow.classList.toggle('hidden', !meta.showBridge);
@@ -922,6 +1147,7 @@
       if (els.setStreamer) els.setStreamer.checked = !!cfg.streamerMode;
       if (els.setLowFx) els.setLowFx.checked = !!cfg.lowFx;
       if (els.setHitbox) els.setHitbox.checked = !!cfg.showHitboxes;
+      if (els.setLang && YigYik.I18n) els.setLang.value = YigYik.I18n.getLang();
       if (els.setTouch) els.setTouch.value = cfg.touchMode || 'auto';
       setSelectedDifficulty(cfg.difficulty || 'medium');
       setSelectedPlatform(cfg.platform || 'twitch');
@@ -931,6 +1157,43 @@
       );
       document.body.classList.toggle('streamer-mode', !!cfg.streamerMode);
       updateObsPreviewUrl();
+    }
+
+    function refreshLocalization() {
+      if (YigYik.I18n && typeof YigYik.I18n.applyDom === 'function') {
+        YigYik.I18n.applyDom(document);
+      }
+      if (els.setLang && YigYik.I18n) {
+        els.setLang.value = YigYik.I18n.getLang();
+      }
+      for (var i = 0; i < eventChipEls.length; i++) {
+        var ce = eventChipEls[i];
+        if (ce && ce.root && YigYik.I18n) {
+          ce.root.title = YigYik.I18n.getEventLabel(ce.id);
+        }
+      }
+      setSelectedDifficulty(selectedDifficulty);
+      setSelectedPlatform(selectedPlatform);
+      updateKickApiHelper();
+      updateObsPreviewUrl();
+      updateAchievementCount();
+      if (els.menuGamepadPill && !els.menuGamepadPill.classList.contains('hidden')) {
+        if (els.menuGamepadText) {
+          els.menuGamepadText.textContent = t('gamepad_connected_pill');
+        }
+      }
+      if (achievementsOpen) {
+        renderAchievements();
+      }
+      if (lastChatState) {
+        updateChatStatus(lastChatState.status, lastChatState.detail, lastChatState.platform);
+      }
+      if (lastHudData) {
+        updateHud(lastHudData);
+      }
+      if (lastEndSummary && els.endOverlay && !els.endOverlay.classList.contains('hidden')) {
+        showEndOverlay(lastEndSummary);
+      }
     }
 
     function setFullscreenSupported(supported) {
@@ -1094,17 +1357,17 @@
         els.btnGuideKickOpen.addEventListener('click', function () {
           var info = updateKickApiHelper();
           if (!info.slug) {
-            showToast('Lütfen önce Kick kanal adını yaz', 'danger');
+            showToast(t('toast_kick_open_empty'), 'danger');
             return;
           }
           if (info.isNumericId) {
-            showToast('Bu zaten Chatroom ID! Doğrudan Kick kutusuna yazabilirsin.', 'info');
+            showToast(t('toast_kick_already_id'), 'info');
             return;
           }
           var apiUrl = 'https://kick.com/api/v2/channels/' + info.slug;
           var win = global.open(apiUrl, '_blank', 'noopener,noreferrer');
           if (!win) {
-            copyTextToClipboard(apiUrl, 'Pop-up engellendi; API linki kopyalandı!');
+            copyTextToClipboard(apiUrl, t('toast_kick_api_copied'));
           }
         });
       }
@@ -1112,7 +1375,7 @@
         els.btnGuideKickCopy.addEventListener('click', function () {
           updateKickApiHelper();
           var apiUrl = els.guideKickApiUrl ? els.guideKickApiUrl.textContent : '';
-          copyTextToClipboard(apiUrl, 'Kick API linki kopyalandı!');
+          copyTextToClipboard(apiUrl, t('toast_kick_api_copy_ok'));
         });
       }
 
@@ -1168,12 +1431,36 @@
           }
           updateClearButtonsState();
           updateObsPreviewUrl();
-          showToast('TikFinity köprü adresi dolduruldu!', 'win');
+          showToast(t('toast_tiktok_filled'), 'win');
         });
       }
       if (els.btnGuideCopyObs) {
         els.btnGuideCopyObs.addEventListener('click', function () {
-          copyTextToClipboard(buildObsPreviewUrl(), 'OBS tarayıcı kaynağı linki kopyalandı!');
+          copyTextToClipboard(buildObsPreviewUrl(), t('toast_obs_copied'));
+        });
+      }
+
+      if (els.btnMenuAchievements) {
+        els.btnMenuAchievements.addEventListener('click', function () {
+          if (h.onOpenAchievements) h.onOpenAchievements();
+          else setAchievementsOpen(true);
+        });
+      }
+      if (els.btnAchClose) {
+        els.btnAchClose.addEventListener('click', function () {
+          setAchievementsOpen(false);
+        });
+      }
+      if (els.achievementsOverlay) {
+        els.achievementsOverlay.addEventListener('click', function (ev) {
+          if (ev.target === els.achievementsOverlay) {
+            setAchievementsOpen(false);
+          }
+        });
+      }
+      if (els.btnLangToggle) {
+        els.btnLangToggle.addEventListener('click', function () {
+          if (h.onToggleLanguage) h.onToggleLanguage();
         });
       }
 
@@ -1272,6 +1559,11 @@
       if (els.setHitbox) {
         els.setHitbox.addEventListener('change', function () {
           if (h.onSettingChange) h.onSettingChange('showHitboxes', els.setHitbox.checked);
+        });
+      }
+      if (els.setLang) {
+        els.setLang.addEventListener('change', function () {
+          if (h.onSettingChange) h.onSettingChange('lang', els.setLang.value);
         });
       }
       if (els.setDifficulty) {
@@ -1383,12 +1675,22 @@
       showScreen: showScreen,
       setSettingsOpen: setSettingsOpen,
       setChatGuideOpen: setChatGuideOpen,
+      setAchievementsOpen: setAchievementsOpen,
       isChatGuideOpen: function () {
         return chatGuideOpen;
       },
       isSettingsOpen: function () {
         return settingsOpen;
       },
+      isAchievementsOpen: function () {
+        return achievementsOpen;
+      },
+      renderAchievements: renderAchievements,
+      updateAchievementCount: updateAchievementCount,
+      showAchievementBanner: showAchievementBanner,
+      setGamepadStatus: setGamepadStatus,
+      setDesktopObsBaseUrl: setDesktopObsBaseUrl,
+      refreshLocalization: refreshLocalization,
       setSelectedDifficulty: setSelectedDifficulty,
       setSelectedPlatform: setSelectedPlatform,
       setChatInputs: setChatInputs,

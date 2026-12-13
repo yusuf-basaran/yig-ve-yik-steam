@@ -253,6 +253,24 @@
     var physics = null;
     var chat = null;
     var ui = null;
+    var gamepad = null;
+    var lastGamepad = null;
+    var desktopObsUrl = '';
+    var steamStatus = null;
+
+    function t(key, vars) {
+      if (YigYik.I18n && typeof YigYik.I18n.t === 'function') {
+        return YigYik.I18n.t(key, vars);
+      }
+      return key;
+    }
+
+    function getItemName(item) {
+      if (YigYik.I18n && typeof YigYik.I18n.getItemName === 'function') {
+        return YigYik.I18n.getItemName(item);
+      }
+      return (item && item.name) || '';
+    }
 
     function getBestForMode() {
       if (playMode === 'daily') return dailyBest;
@@ -327,6 +345,9 @@
     }
 
     function isFullscreenSupported() {
+      if (global.YigYikDesktop && typeof global.YigYikDesktop.toggleFullscreen === 'function') {
+        return true;
+      }
       var el = document.documentElement;
       return !!(
         el &&
@@ -336,6 +357,14 @@
     }
 
     function toggleFullscreen() {
+      if (global.YigYikDesktop && typeof global.YigYikDesktop.toggleFullscreen === 'function') {
+        try {
+          Promise.resolve(global.YigYikDesktop.toggleFullscreen()).catch(function () {});
+        } catch (err) {
+          // Ignore desktop fullscreen error
+        }
+        return;
+      }
       if (!isFullscreenSupported()) return;
       var doc = document;
       var fsEl = doc.fullscreenElement || doc.webkitFullscreenElement;
@@ -451,6 +480,9 @@
       physics = YigYik.Physics.createEngineController({
         onImpact: function (entry, impactSpeed, cx, cy) {
           Audio.playImpact(impactSpeed, entry.item.id);
+          if (impactSpeed > 4.5 && gamepad) {
+            gamepad.rumble(80, 0.2, 0.35);
+          }
           if (impactSpeed > 5.5) {
             spawnBurstParticles(cx, cy, 7, ['fx_starburst', 'fx_dust'], 1.15);
           } else if (impactSpeed > 2.2) {
@@ -462,11 +494,20 @@
           lives = Math.max(0, lives - 1);
           ui.updateLives(lives, activeDiff.maxLives);
           Audio.playLifeLost();
+          if (YigYik.Achievements) {
+            YigYik.Achievements.recordLifeLost();
+          }
+          if (gamepad) {
+            gamepad.rumble(180, 0.45, 0.7);
+          }
 
           if (lives <= 0) {
-            triggerGameOver(activeDiff.maxLives + ' can bitti! Kule çöktü.');
+            triggerGameOver('lives');
           } else {
-            ui.showToast(entry.item.name + ' düştü! Kalan can: ' + lives, 'danger');
+            ui.showToast(
+              t('toast_item_lost', { item: getItemName(entry.item), lives: lives }),
+              'danger'
+            );
           }
         }
       });
@@ -502,6 +543,9 @@
       windTimer = 0;
       windForce = 0;
       resetSabotageState();
+      if (YigYik.Achievements) {
+        YigYik.Achievements.startRun();
+      }
       if (chat && chat.resetEventVote) {
         chat.resetEventVote();
       }
@@ -532,7 +576,10 @@
           ui.setChatInputs(clean, savedBridge);
           chat.connect({ platform: plat, channel: clean, bridgeUrl: savedBridge }, activeRng);
           var platName = plat === 'kick' ? 'Kick' : plat === 'tiktok' ? 'TikTok' : 'Twitch';
-          ui.showToast(platName + ' (' + (clean || 'Köprü') + ') sohbetine bağlanılıyor...', 'info');
+          ui.showToast(
+            t('toast_chat_connecting', { plat: platName, target: clean || t('toast_bridge_label') }),
+            'info'
+          );
         }
       } else if (mode !== 'chat' && chat.isActive()) {
         chat.disconnect();
@@ -556,19 +603,34 @@
       dropperX = LOGICAL_W * 0.5;
       dropCooldown = 0.25;
       resetSabotageState();
+      if (YigYik.Achievements) {
+        YigYik.Achievements.startRound();
+      }
       physics.reset(true);
       physics.setGravity(activeDiff.gravity);
       advanceItemQueue();
       gameState = 'playing';
-      ui.showToast('TUR ' + round + ' BAŞLADI! Zorluk arttı!', 'info');
+      ui.showToast(t('toast_round_start', { round: round }), 'info');
       syncHudDisplay();
     }
 
-    function triggerGameOver(reasonText) {
+    function triggerGameOver(endReason) {
       gameState = 'gameOver';
       Audio.playCollapse();
       coktuTimer = 2.4;
       spawnBurstParticles(LOGICAL_W * 0.5, CONFIG.physics.platformPivotY - 80, 14, ['fx_dust', 'fx_starburst'], 1.45);
+      if (gamepad) {
+        gamepad.rumble(320, 0.65, 0.9);
+      }
+
+      if (YigYik.Achievements) {
+        YigYik.Achievements.recordGameOver({
+          playMode: playMode,
+          score: score,
+          round: round,
+          difficulty: activeDiff.id
+        });
+      }
 
       var isNew = saveBestIfNeeded();
       ui.updateMenuStats(bestScore, dailyBest, todaySeed);
@@ -577,13 +639,24 @@
       replaySpeedAccum = 0;
       obsAutoRestartTimer = 6.5;
 
+      var sub =
+        endReason === 'timeout'
+          ? t('end_subtitle_timeout')
+          : endReason === 'lives'
+            ? t('end_subtitle_lives', { maxLives: activeDiff.maxLives })
+            : endReason || t('end_subtitle_default');
+      var diffLbl = YigYik.I18n ? YigYik.I18n.getDifficultyLabel(activeDiff.id) : activeDiff.label;
+
       ui.showEndOverlay({
-        title: 'KULE ÇÖKTÜ!',
-        subtitle: reasonText || 'Tekrar deneyip yeni rekor kır!',
+        title: t('end_title_default'),
+        endReason: endReason === 'timeout' || endReason === 'lives' ? endReason : '',
+        maxLives: activeDiff.maxLives,
+        subtitle: sub,
         score: score,
         round: round,
         bestScore: getBestForMode(),
-        difficultyLabel: activeDiff.label,
+        difficultyId: activeDiff.id,
+        difficultyLabel: diffLbl,
         isNewRecord: isNew,
         replayActive: replayFrames.length > 10
       });
@@ -598,8 +671,19 @@
       var bonus = Math.round(baseBonus * activeDiff.scoreMul);
       score += bonus;
       saveBestIfNeeded();
+      if (YigYik.Achievements) {
+        YigYik.Achievements.recordRoundWin({
+          round: round,
+          difficulty: activeDiff.id,
+          playMode: playMode,
+          score: score
+        });
+      }
+      if (gamepad) {
+        gamepad.rumble(140, 0.3, 0.2);
+      }
       spawnConfettiRain(36);
-      ui.showToast('TUR ' + round + ' KAZANILDI! +' + bonus + ' puan', 'win');
+      ui.showToast(t('toast_round_win', { round: round, bonus: bonus }), 'win');
       syncHudDisplay();
     }
 
@@ -621,6 +705,16 @@
       var isSpecialDrop = !!(currentQueueEntry.isHeavySabotage || itemScale > 1.05);
       var dropBase = 25 + (isSpecialDrop ? 35 : 0);
       score += Math.round(dropBase * activeDiff.scoreMul);
+      if (YigYik.Achievements) {
+        YigYik.Achievements.recordDrop({
+          scale: itemScale,
+          isHeavySabotage: currentQueueEntry.isHeavySabotage
+        });
+        YigYik.Achievements.checkScore(score);
+      }
+      if (gamepad) {
+        gamepad.rumble(60, 0.15, 0.2);
+      }
       dropCooldown = 0.42;
       advanceItemQueue();
       syncHudDisplay();
@@ -628,23 +722,22 @@
 
     function syncHudDisplay() {
       var windVal = sabotageWindTimer > 0 ? sabotageWindForce : windForce;
-      var windLabel = '';
-      if (Math.abs(windVal) > 0.2) {
-        windLabel = windVal > 0 ? 'Sağ Rüzgâr >>' : '<< Sol Rüzgâr';
-      }
+      var windDir = Math.abs(windVal) > 0.2 ? (windVal > 0 ? 1 : -1) : 0;
+      var windLabel = windDir !== 0 ? t(windDir > 0 ? 'hud_wind_right' : 'hud_wind_left') : '';
       var seedLabel = '';
-      if (playMode === 'daily') seedLabel = 'Günlük: ' + activeSeed;
-      else if (playMode === 'seeded') seedLabel = 'Seed: ' + activeSeed;
+      if (playMode === 'daily') seedLabel = t('seed_daily_prefix', { seed: activeSeed });
+      else if (playMode === 'seeded') seedLabel = t('seed_custom_prefix', { seed: activeSeed });
 
       ui.updateHud({
         round: round,
         difficultyId: activeDiff.id,
-        difficultyLabel: activeDiff.label,
+        difficultyLabel: YigYik.I18n ? YigYik.I18n.getDifficultyLabel(activeDiff.id) : activeDiff.label,
         score: score,
         bestScore: getBestForMode(),
         timeLeft: roundTimeLeft,
         seedLabel: seedLabel,
         nextItem: nextQueueEntry ? nextQueueEntry.item : null,
+        windDir: windDir,
         windLabel: windLabel,
         slippery: isSlipperyNow(),
         quakeActive: sabotageQuakeTimer > 0,
@@ -779,6 +872,9 @@
       var moveDir = 0;
       if (keys.ArrowLeft || keys.KeyA || touchState.left) moveDir -= 1;
       if (keys.ArrowRight || keys.KeyD || touchState.right) moveDir += 1;
+      if (lastGamepad && lastGamepad.connected && Math.abs(lastGamepad.moveAxis) > 0) {
+        moveDir = clamp(moveDir + lastGamepad.moveAxis, -1, 1);
+      }
       moveDir *= invertMul;
       dropperX = clamp(dropperX + moveDir * CONFIG.gameplay.spawnMoveSpeed * dtSec, 220, LOGICAL_W - 220);
 
@@ -786,6 +882,9 @@
       if (keys.KeyQ || keys.ArrowUp) rotDir -= 1;
       if (keys.KeyE || keys.KeyW) rotDir += 1;
       rotDir += touchState.rotDir;
+      if (lastGamepad && lastGamepad.connected && Math.abs(lastGamepad.rotAxis) > 0) {
+        rotDir += lastGamepad.rotAxis;
+      }
       rotDir *= invertMul;
       if (rotDir !== 0) {
         dropperAngle += rotDir * 2.1 * dtSec;
@@ -795,7 +894,7 @@
       roundTimeLeft -= dtSec;
       if (roundTimeLeft <= 0) {
         roundTimeLeft = 0;
-        triggerGameOver('Süre doldu!');
+        triggerGameOver('timeout');
         return;
       }
 
@@ -813,6 +912,9 @@
       if (sabotageWindTimer > 0) sabotageWindTimer = Math.max(0, sabotageWindTimer - dtSec);
       if (sabotageQuakeTimer > 0) {
         sabotageQuakeTimer = Math.max(0, sabotageQuakeTimer - dtSec);
+        if (gamepad && Math.random() < 0.08) {
+          gamepad.rumble(90, 0.25, 0.35);
+        }
         if (!settings.lowFx && Math.random() < 0.18) {
           spawnBurstParticles(
             CONFIG.physics.platformPivotX + (Math.random() - 0.5) * 240,
@@ -852,6 +954,9 @@
       var holdTargetSec = activeDiff.holdDurationSec;
       var targetY = getTargetLineY();
       var stats = physics.getTowerStats(targetY);
+      if (YigYik.Achievements) {
+        YigYik.Achievements.checkStackCount(stats.stableCount);
+      }
       if (stats.reachingTarget) {
         holdTimer += dtSec;
         var secStep = Math.floor(holdTimer);
@@ -1135,12 +1240,14 @@
         }
 
         if (sabotageInvertTimer > 0) {
-          drawDropperBadge('<-> TERS KONTROL', dropperX, CONFIG.physics.dropY - cur.height * curScale * 0.48 - 28, '#540D6E', '#FFF8E7');
+          var invBadge =
+            YigYik.I18n && YigYik.I18n.getLang() === 'en' ? '<-> INVERTED' : '<-> TERS KONTROL';
+          drawDropperBadge(invBadge, dropperX, CONFIG.physics.dropY - cur.height * curScale * 0.48 - 28, '#540D6E', '#FFF8E7');
         }
         if (curScale > 1.05) {
-          drawDropperBadge('DEV 1.45x!', dropperX + 68, CONFIG.physics.dropY + 6, '#FFD23F', '#1B1B2F');
+          drawDropperBadge(t('badge_giant'), dropperX + 68, CONFIG.physics.dropY + 6, '#FFD23F', '#1B1B2F');
         } else if (currentQueueEntry.isHeavySabotage) {
-          drawDropperBadge('AĞIR!', dropperX + 60, CONFIG.physics.dropY + 6, '#EE4266', '#FFF8E7');
+          drawDropperBadge(t('badge_heavy'), dropperX + 60, CONFIG.physics.dropY + 6, '#EE4266', '#FFF8E7');
         }
       }
 
@@ -1165,9 +1272,10 @@
         ctx.restore();
       }
 
-      // "ÇÖKTÜ!" pop graphic
-      if (coktuTimer > 0 && Art.images.fx_coktu) {
-        var cImg = Art.images.fx_coktu;
+      // "ÇÖKTÜ!" / "TOPPLED!" pop graphic
+      var isEnPop = YigYik.I18n && YigYik.I18n.getLang() === 'en';
+      var coktuImg = isEnPop && Art.images.fx_coktu_en ? Art.images.fx_coktu_en : Art.images.fx_coktu;
+      if (coktuTimer > 0 && coktuImg) {
         var pop = coktuTimer > 2.0 ? 1.12 : 1.0;
         var sx = coktuTimer > 1.85 ? (Math.random() - 0.5) * 10 : 0;
         var sy = coktuTimer > 1.85 ? (Math.random() - 0.5) * 10 : 0;
@@ -1175,7 +1283,7 @@
         var ch = 156 * pop;
         ctx.save();
         ctx.globalAlpha = Math.min(1, coktuTimer * 1.8);
-        ctx.drawImage(cImg, LOGICAL_W * 0.5 - cw * 0.5 + sx, LOGICAL_H * 0.34 - ch * 0.5 + sy, cw, ch);
+        ctx.drawImage(coktuImg, LOGICAL_W * 0.5 - cw * 0.5 + sx, LOGICAL_H * 0.34 - ch * 0.5 + sy, cw, ch);
         ctx.restore();
       }
 
@@ -1187,10 +1295,75 @@
     var accumulator = 0;
     var hudSyncTimer = 0;
 
+    function handleGamepadFrame() {
+      if (!gamepad) {
+        lastGamepad = null;
+        return;
+      }
+      lastGamepad = gamepad.poll();
+      if (!lastGamepad || !lastGamepad.connected) return;
+
+      var achOpen = !!(ui && ui.isAchievementsOpen && ui.isAchievementsOpen());
+      var guideOpen = !!(ui && ui.isChatGuideOpen && ui.isChatGuideOpen());
+      var setOpen = !!(ui && ui.isSettingsOpen && ui.isSettingsOpen());
+
+      if (lastGamepad.backPressed) {
+        if (achOpen) {
+          ui.setAchievementsOpen(false);
+          return;
+        }
+        if (guideOpen) {
+          ui.setChatGuideOpen(false);
+          return;
+        }
+        if (setOpen) {
+          ui.setSettingsOpen(false);
+          return;
+        }
+        if (gameState === 'paused' && !pausedByPortrait) {
+          gameState = 'playing';
+          ui.showScreen('playing');
+          updateTouchVisibility();
+          return;
+        }
+      }
+
+      if (lastGamepad.pausePressed) {
+        if (achOpen) {
+          ui.setAchievementsOpen(false);
+          return;
+        }
+        if (guideOpen) {
+          ui.setChatGuideOpen(false);
+          return;
+        }
+        if (setOpen) {
+          ui.setSettingsOpen(false);
+          return;
+        }
+        if (gameState === 'playing') {
+          gameState = 'paused';
+          ui.showScreen('pause');
+          updateTouchVisibility();
+        } else if (gameState === 'paused' && !pausedByPortrait) {
+          gameState = 'playing';
+          ui.showScreen('playing');
+          updateTouchVisibility();
+        }
+        return;
+      }
+
+      if (lastGamepad.dropPressed && gameState === 'playing' && !achOpen && !guideOpen && !setOpen) {
+        dropCurrentItem();
+      }
+    }
+
     function mainLoop(now) {
       if (!lastFrameTime) lastFrameTime = now;
       var delta = Math.min(100, now - lastFrameTime);
       lastFrameTime = now;
+
+      handleGamepadFrame();
 
       // FPS monitoring during active play
       if (gameState === 'playing' && !settings.lowFx && !lowFxSuggested) {
@@ -1267,11 +1440,21 @@
           ev.preventDefault();
           settings.showHitboxes = !settings.showHitboxes;
           ui.syncSettingsControls(settings);
-          ui.showToast(settings.showHitboxes ? 'Hitbox Görünümü Açık (F2)' : 'Hitbox Görünümü Kapalı', 'info');
+          var isEnF2 = YigYik.I18n && YigYik.I18n.getLang() === 'en';
+          ui.showToast(
+            settings.showHitboxes
+              ? isEnF2 ? 'Hitbox Debug On (F2)' : 'Hitbox Görünümü Açık (F2)'
+              : isEnF2 ? 'Hitbox Debug Off' : 'Hitbox Görünümü Kapalı',
+            'info'
+          );
           return;
         }
 
         if (ev.code === 'Escape') {
+          if (ui && ui.isAchievementsOpen && ui.isAchievementsOpen()) {
+            ui.setAchievementsOpen(false);
+            return;
+          }
           if (ui && ui.isChatGuideOpen && ui.isChatGuideOpen()) {
             ui.setChatGuideOpen(false);
             return;
@@ -1285,7 +1468,9 @@
         if (ev.code === 'Escape' || ev.code === 'KeyP') {
           if (
             ui &&
-            ((ui.isChatGuideOpen && ui.isChatGuideOpen()) || (ui.isSettingsOpen && ui.isSettingsOpen()))
+            ((ui.isAchievementsOpen && ui.isAchievementsOpen()) ||
+              (ui.isChatGuideOpen && ui.isChatGuideOpen()) ||
+              (ui.isSettingsOpen && ui.isSettingsOpen()))
           ) {
             return;
           }
@@ -1377,6 +1562,9 @@
     }
 
     function getEventLabel(cmdId) {
+      if (YigYik.I18n && typeof YigYik.I18n.getEventLabel === 'function') {
+        return YigYik.I18n.getEventLabel(cmdId);
+      }
       var list = (CONFIG.chat && CONFIG.chat.events) || [];
       for (var i = 0; i < list.length; i++) {
         if (list[i].id === cmdId) return list[i].label;
@@ -1400,7 +1588,10 @@
           ui.updateVotePanel(playMode === 'chat' || chat.isActive(), poll);
         },
         onEventVoteStart: function () {
-          ui.showToast('Olay Oylaması Başladı! (' + ((CONFIG.chat && CONFIG.chat.eventVoteDurationSec) || 10) + 's)', 'info');
+          ui.showToast(
+            t('toast_event_vote_start', { sec: (CONFIG.chat && CONFIG.chat.eventVoteDurationSec) || 10 }),
+            'info'
+          );
         },
         onVoteComplete: function (result) {
           if (!result || !result.item) return;
@@ -1417,16 +1608,22 @@
             chatQueue.shift();
           }
           if (result.viewerName) {
-            ui.showToast('Sohbet seçti: ' + result.item.name + ' (' + result.viewerName + ')', 'info');
+            ui.showToast(
+              t('toast_vote_item', { item: getItemName(result.item), user: result.viewerName }),
+              'info'
+            );
           }
         },
         onSabotage: function (cmd, username, meta) {
           var m = meta || {};
           var plat = m.platform || settings.platform;
-          var giftNote = m.giftName ? m.giftName + ' hediyesiyle ' : '';
+          var giftNote = m.giftName ? t('toast_gift_note', { gift: m.giftName }) : '';
           var evLabel = getEventLabel(cmd);
           var variant = cmd === 'denge' ? 'win' : 'danger';
           Audio.playSabotage(cmd);
+          if (YigYik.Achievements) {
+            YigYik.Achievements.recordChatEvent(cmd);
+          }
 
           if (cmd === 'ruzgar') {
             sabotageWindForce = (Math.random() < 0.5 ? -1 : 1) * 3.8;
@@ -1478,9 +1675,22 @@
 
           if (m.fromEventVote) {
             var who = username ? ' (' + username + ')' : '';
-            ui.showToast('Sohbet seçti (' + (m.votes || 0) + ' oy): ' + evLabel + who, variant);
+            ui.showToast(
+              t('toast_event_win', { votes: m.votes || 0, event: evLabel, who: who }),
+              variant
+            );
           } else {
-            ui.showToast((username || 'İzleyici') + ' ' + giftNote + '!' + cmd + ' (' + evLabel + ') attı!', variant);
+            var isEn = YigYik.I18n && YigYik.I18n.getLang() === 'en';
+            var fallbackUser = isEn ? 'Viewer' : 'İzleyici';
+            ui.showToast(
+              t('toast_event_direct', {
+                user: username || fallbackUser,
+                giftNote: giftNote,
+                cmd: cmd,
+                event: evLabel
+              }),
+              variant
+            );
           }
         }
       });
@@ -1504,10 +1714,10 @@
           if (!clean && !((plat === 'kick' || plat === 'tiktok') && bridge)) {
             var msg =
               plat === 'kick'
-                ? 'Lütfen geçerli bir Kick kanal adı veya Chatroom ID yazın'
+                ? t('toast_invalid_channel_kick')
                 : plat === 'tiktok'
-                  ? 'Lütfen TikTok kullanıcı adı veya köprü WS adresi yazın'
-                  : 'Lütfen geçerli bir Twitch kanal adı yazın';
+                  ? t('toast_invalid_channel_tiktok')
+                  : t('toast_invalid_channel_twitch');
             ui.showToast(msg, 'danger');
             return;
           }
@@ -1518,6 +1728,15 @@
           ui.updateSoundIcon(settings.sound);
         },
         onToggleFullscreen: toggleFullscreen,
+        onOpenAchievements: function () {
+          ui.setAchievementsOpen(true, steamStatus);
+        },
+        onToggleLanguage: function () {
+          if (YigYik.I18n) {
+            YigYik.I18n.toggleLang();
+            ui.showToast(t('toast_lang_changed'), 'info');
+          }
+        },
         onOpenSettings: function () {
           ui.syncSettingsControls(settings);
           ui.setSettingsOpen(true);
@@ -1589,7 +1808,7 @@
           Storage.set('lowFx', '1');
           ui.syncSettingsControls(settings);
           ui.setLowFxPromptVisible(false);
-          ui.showToast('Düşük efekt modu açıldı', 'info');
+          ui.showToast(t('toast_lowfx_on'), 'info');
         },
         onSettingChange: function (key, val) {
           settings[key] = val;
@@ -1604,16 +1823,21 @@
           } else if (key === 'touchMode') {
             Storage.set('touchMode', val);
             updateTouchVisibility();
+          } else if (key === 'lang') {
+            if (YigYik.I18n) {
+              YigYik.I18n.setLang(val);
+              ui.showToast(t('toast_lang_changed'), 'info');
+            }
           } else if (key === 'difficulty') {
             var diffVal = YigYik.sanitizeDifficulty(val);
             settings.difficulty = diffVal;
             Storage.set('difficulty', diffVal);
             ui.setSelectedDifficulty(diffVal);
             if (gameState !== 'menu') {
-              ui.showToast(
-                'Zorluk: ' + YigYik.getDifficultyConfig(diffVal).label + ' (yeni oyunda geçerli)',
-                'info'
-              );
+              var diffLbl = YigYik.I18n
+                ? YigYik.I18n.getDifficultyLabel(diffVal)
+                : YigYik.getDifficultyConfig(diffVal).label;
+              ui.showToast(t('toast_diff_later', { label: diffLbl }), 'info');
             }
           } else if (key === 'platform') {
             var platVal = YigYik.Chat.sanitizePlatform(val);
@@ -1644,7 +1868,7 @@
             ui.setChatInputs('', '');
           }
           var platLabel = targetPlat === 'kick' ? 'Kick' : targetPlat === 'tiktok' ? 'TikTok' : 'Twitch';
-          ui.showToast(platLabel + ' kayıtlı sohbet bilgileri temizlendi', 'info');
+          ui.showToast(t('toast_clear_chat', { plat: platLabel }), 'info');
         },
         onConnectChat: function (payload) {
           var isObj = payload && typeof payload === 'object';
@@ -1656,7 +1880,7 @@
             YigYik.Chat.sanitizeBridgeUrl(isObj ? payload.bridgeUrl : settings.bridgeUrl) ||
             directWs;
           if (!clean && !((plat === 'kick' || plat === 'tiktok') && bridge)) {
-            ui.showToast('Lütfen geçerli bir kanal adı veya köprü girin', 'danger');
+            ui.showToast(t('toast_invalid_channel_any'), 'danger');
             return;
           }
           var savedBridge = plat === 'twitch' ? '' : bridge;
@@ -1687,12 +1911,45 @@
         onDropAction: dropCurrentItem
       });
 
+      if (YigYik.Gamepad && typeof YigYik.Gamepad.createGamepadController === 'function') {
+        gamepad = YigYik.Gamepad.createGamepadController({
+          onConnectionChange: function (connected, label) {
+            ui.setGamepadStatus(connected, label);
+            ui.showToast(
+              connected
+                ? t('toast_gamepad_connected', { label: label })
+                : t('toast_gamepad_disconnected'),
+              connected ? 'win' : 'info'
+            );
+          }
+        });
+        if (gamepad.isConnected && gamepad.isConnected()) {
+          ui.setGamepadStatus(true, gamepad.getLabel());
+        }
+      }
+
+      if (YigYik.Achievements && typeof YigYik.Achievements.onUnlock === 'function') {
+        YigYik.Achievements.onUnlock(function (ach) {
+          Audio.playAchievement();
+          ui.showAchievementBanner(ach);
+        });
+      }
+
+      if (YigYik.I18n && typeof YigYik.I18n.onChange === 'function') {
+        YigYik.I18n.onChange(function () {
+          ui.refreshLocalization();
+          if (gameState !== 'menu') {
+            syncHudDisplay();
+          }
+        });
+      }
+
       ui.setFullscreenSupported(isFullscreenSupported());
       ui.bindEvents();
       bindInputs();
       resizeViewport();
 
-      // Load all 48 SVG data URIs while showing progress bar
+      // Load all 52 SVG data URIs while showing progress bar
       var progressPoll = global.setInterval(function () {
         ui.setLoadingProgress(Art.getLoadedCount(), Art.getTotalCount());
       }, 40);
@@ -1706,9 +1963,35 @@
           ui.updateChatStatus('idle', '', settings.platform);
           ui.updateMenuStats(bestScore, dailyBest, todaySeed);
           ui.syncSettingsControls(settings);
+          ui.updateAchievementCount();
+          ui.refreshLocalization();
+
+          if (global.YigYikDesktop) {
+            if (typeof global.YigYikDesktop.getSteamStatus === 'function') {
+              Promise.resolve(global.YigYikDesktop.getSteamStatus())
+                .then(function (st) {
+                  steamStatus = st || null;
+                  if (ui && ui.isAchievementsOpen && ui.isAchievementsOpen()) {
+                    ui.renderAchievements(steamStatus);
+                  }
+                })
+                .catch(function () {});
+            }
+            if (typeof global.YigYikDesktop.startObsServer === 'function') {
+              Promise.resolve(global.YigYikDesktop.startObsServer())
+                .then(function (info) {
+                  if (info && info.url) {
+                    desktopObsUrl = info.url;
+                    ui.setDesktopObsBaseUrl(desktopObsUrl);
+                  }
+                })
+                .catch(function () {});
+            }
+          }
+
           ui.hideLoading();
 
-          // URL-driven auto start (?obs=1, ?platform=..., ?channel=..., ?kick=..., ?tiktok=..., ?bridge=..., ?seed=..., ?zorluk=...)
+          // URL-driven auto start (?obs=1, ?platform=..., ?channel=..., ?kick=..., ?tiktok=..., ?bridge=..., ?seed=..., ?zorluk=..., ?lang=...)
           var hasAutoChat = !!(urlChannel || (resolvedPlatform !== 'twitch' && urlBridge));
           if (hasAutoChat && urlSeed) {
             startSession('chat', {
@@ -1751,12 +2034,14 @@
           maxLives: activeDiff.maxLives,
           roundDurationSec: activeDiff.roundDurationSec,
           platform: settings.platform,
+          lang: YigYik.I18n ? YigYik.I18n.getLang() : 'tr',
           round: round,
           score: score,
           lives: lives,
           isObsMode: isObsMode,
           seed: activeSeed,
-          itemCount: physics ? physics.getItems().length : 0
+          itemCount: physics ? physics.getItems().length : 0,
+          achievementsUnlocked: YigYik.Achievements ? YigYik.Achievements.getSummary().unlocked : 0
         };
       }
     };

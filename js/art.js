@@ -714,6 +714,43 @@
       '</g>'
     ),
 
+    icon_medal: svgWrap(
+      48,
+      48,
+      '<g stroke="#1B1B2F" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">' +
+        '<polygon points="15,4 22,4 24,16 17,16" fill="#EE4266" />' +
+        '<polygon points="26,4 33,4 31,16 24,16" fill="#3BCEAC" />' +
+        '<circle cx="24" cy="28" r="14" fill="#FFD23F" />' +
+        '<circle cx="24" cy="28" r="9.5" fill="#FFE68A" stroke-width="2.5" />' +
+        '<polygon points="24,20.5 26.2,25.2 31.2,25.8 27.6,29.3 28.5,34.2 24,31.8 19.5,34.2 20.4,29.3 16.8,25.8 21.8,25.2" fill="#EE4266" stroke-width="2.5" />' +
+      '</g>'
+    ),
+
+    icon_gamepad: svgWrap(
+      48,
+      48,
+      '<g stroke="#1B1B2F" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">' +
+        '<path d="M 10,16 L 38,16 C 43,16 45,23 43,32 C 41.5,38 35,38 32,33 L 29,29 L 19,29 L 16,33 C 13,38 6.5,38 5,32 C 3,23 5,16 10,16 Z" fill="#3BCEAC" />' +
+        '<path d="M 11,22 L 17,22 M 14,19 L 14,25" stroke="#1B1B2F" stroke-width="3.5" />' +
+        '<circle cx="32" cy="21" r="2.2" fill="#FFD23F" stroke="none" />' +
+        '<circle cx="36" cy="24.5" r="2.2" fill="#EE4266" stroke="none" />' +
+        '<circle cx="22" cy="22.5" r="1.6" fill="#FFF8E7" stroke="none" />' +
+        '<circle cx="26" cy="22.5" r="1.6" fill="#FFF8E7" stroke="none" />' +
+      '</g>'
+    ),
+
+    icon_globe: svgWrap(
+      48,
+      48,
+      '<g stroke="#1B1B2F" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">' +
+        '<circle cx="24" cy="24" r="18" fill="#3BCEAC" />' +
+        '<ellipse cx="24" cy="24" rx="8.5" ry="18" fill="#FFD23F" stroke-width="3" />' +
+        '<line x1="6.5" y1="24" x2="41.5" y2="24" stroke-width="3" />' +
+        '<path d="M 10,15 Q 24,18 38,15" fill="none" stroke-width="3" />' +
+        '<path d="M 10,33 Q 24,30 38,33" fill="none" stroke-width="3" />' +
+      '</g>'
+    ),
+
     // --- VIEWER NAME TAG ---
 
     viewer_tag: svgWrap(
@@ -935,6 +972,49 @@
             '<line x1="173" y1="6" x2="204" y2="6" />' +
             '<line x1="225" y1="6" x2="233" y2="6" />' +
             '<line x1="282" y1="6" x2="291" y2="6" />' +
+          '</g>' +
+        '</g>' +
+      '</g>'
+    ),
+
+    fx_coktu_en: svgWrap(
+      420,
+      156,
+      '<g stroke-linecap="round" stroke-linejoin="round">' +
+        '<polygon points="210,10 248,30 302,10 318,38 380,26 376,60 412,78 378,100 400,132 342,126 322,148 268,130 210,148 154,130 98,148 78,126 20,132 42,100 8,78 44,60 40,26 102,38 118,10 172,30" fill="#FFD23F" stroke="#1B1B2F" stroke-width="4.5" />' +
+        '<polygon points="210,24 242,40 286,26 300,50 352,42 350,68 382,80 350,96 364,118 318,114 300,132 256,118 210,134 164,118 120,132 102,114 56,118 70,96 38,80 70,68 68,42 120,50 134,26 178,40" fill="#FFF8E7" stroke="#1B1B2F" stroke-width="3" />' +
+        '<g transform="translate(50, 48) rotate(-2)">' +
+          '<g transform="translate(5, 6)" fill="#1B1B2F" stroke="#1B1B2F" stroke-width="4">' +
+            '<polygon points="0,0 38,0 38,16 27,16 27,64 11,64 11,16 0,16" />' +
+            '<path fill-rule="evenodd" d="M 52,0 L 76,0 L 84,8 L 84,56 L 76,64 L 52,64 L 44,56 L 44,8 Z M 58,15 L 70,15 L 70,49 L 58,49 Z" />' +
+            '<path fill-rule="evenodd" d="M 91,0 L 122,0 L 129,7 L 129,31 L 122,38 L 106,38 L 106,64 L 91,64 Z M 106,14 L 116,14 L 116,25 L 106,25 Z" />' +
+            '<path fill-rule="evenodd" d="M 136,0 L 167,0 L 174,7 L 174,31 L 167,38 L 151,38 L 151,64 L 136,64 Z M 151,14 L 161,14 L 161,25 L 151,25 Z" />' +
+            '<polygon points="181,0 197,0 197,49 213,49 213,64 181,64" />' +
+            '<polygon points="220,0 254,0 254,15 235,15 235,25 250,25 250,39 235,39 235,49 254,49 254,64 220,64" />' +
+            '<path fill-rule="evenodd" d="M 261,0 L 290,0 L 299,9 L 299,55 L 290,64 L 261,64 Z M 276,15 L 285,15 L 285,49 L 276,49 Z" />' +
+            '<polygon points="307,0 324,0 321,42 310,42" />' +
+            '<circle cx="315.5" cy="56" r="7.5" />' +
+          '</g>' +
+          '<g fill="#EE4266" stroke="#1B1B2F" stroke-width="4">' +
+            '<polygon points="0,0 38,0 38,16 27,16 27,64 11,64 11,16 0,16" />' +
+            '<path fill-rule="evenodd" d="M 52,0 L 76,0 L 84,8 L 84,56 L 76,64 L 52,64 L 44,56 L 44,8 Z M 58,15 L 70,15 L 70,49 L 58,49 Z" />' +
+            '<path fill-rule="evenodd" d="M 91,0 L 122,0 L 129,7 L 129,31 L 122,38 L 106,38 L 106,64 L 91,64 Z M 106,14 L 116,14 L 116,25 L 106,25 Z" />' +
+            '<path fill-rule="evenodd" d="M 136,0 L 167,0 L 174,7 L 174,31 L 167,38 L 151,38 L 151,64 L 136,64 Z M 151,14 L 161,14 L 161,25 L 151,25 Z" />' +
+            '<polygon points="181,0 197,0 197,49 213,49 213,64 181,64" />' +
+            '<polygon points="220,0 254,0 254,15 235,15 235,25 250,25 250,39 235,39 235,49 254,49 254,64 220,64" />' +
+            '<path fill-rule="evenodd" d="M 261,0 L 290,0 L 299,9 L 299,55 L 290,64 L 261,64 Z M 276,15 L 285,15 L 285,49 L 276,49 Z" />' +
+            '<polygon points="307,0 324,0 321,42 310,42" />' +
+            '<circle cx="315.5" cy="56" r="7.5" />' +
+          '</g>' +
+          '<g stroke="#FFF8E7" stroke-width="2.5" fill="none">' +
+            '<line x1="6" y1="5" x2="32" y2="5" />' +
+            '<line x1="54" y1="5" x2="74" y2="5" />' +
+            '<line x1="97" y1="5" x2="117" y2="5" />' +
+            '<line x1="142" y1="5" x2="162" y2="5" />' +
+            '<line x1="186" y1="5" x2="194" y2="5" />' +
+            '<line x1="226" y1="5" x2="248" y2="5" />' +
+            '<line x1="267" y1="5" x2="286" y2="5" />' +
+            '<line x1="311" y1="5" x2="320" y2="5" />' +
           '</g>' +
         '</g>' +
       '</g>'
@@ -1485,7 +1565,10 @@
     }
 
     // Center badge & 3-second hold gauge
-    var label = active ? 'SABİT TUT!' : 'HEDEF ÇİZGİSİ';
+    var I18n = YigYik.I18n;
+    var label = active
+      ? (I18n ? I18n.t('canvas_hold_steady') : 'SABİT TUT!')
+      : (I18n ? I18n.t('canvas_target_line') : 'HEDEF ÇİZGİSİ');
     ctx.font = '800 12px "Trebuchet MS", "Segoe UI", sans-serif';
     var tw = ctx.measureText(label).width;
     var bw = Math.max(128, tw + 28);

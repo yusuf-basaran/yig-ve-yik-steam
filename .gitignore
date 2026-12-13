@@ -4,3 +4,7 @@ Thumbs.db
 .env
 .env.*
 .vscode/
+node_modules/
+dist/
+out/
+steam_appid.txt

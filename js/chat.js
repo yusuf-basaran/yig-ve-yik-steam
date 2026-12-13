@@ -60,15 +60,15 @@
   }
 
   var DEFAULT_EVENTS = [
-    { id: 'ruzgar', cmd: '!ruzgar', label: 'Rüzgâr Fırtınası', shortLabel: '!ruzgar', kind: 'sabotage', aliases: ['!firtina'] },
-    { id: 'deprem', cmd: '!deprem', label: 'Büyük Deprem', shortLabel: '!deprem', kind: 'sabotage', aliases: ['!sarsinti'] },
-    { id: 'agir', cmd: '!agir', label: 'Ağır Eşya', shortLabel: '!agir', kind: 'sabotage', aliases: [] },
-    { id: 'buz', cmd: '!buz', label: 'Buz Devri', shortLabel: '!buz', kind: 'sabotage', aliases: ['!kaygan'] },
-    { id: 'zipla', cmd: '!zipla', label: 'Trambolin', shortLabel: '!zipla', kind: 'sabotage', aliases: ['!sek'] },
-    { id: 'dev', cmd: '!dev', label: 'Dev Eşya', shortLabel: '!dev', kind: 'sabotage', aliases: ['!buyuk'] },
-    { id: 'uzay', cmd: '!uzay', label: 'Ay Yerçekimi', shortLabel: '!uzay', kind: 'sabotage', aliases: ['!yercekimi', '!hafif'] },
-    { id: 'ters', cmd: '!ters', label: 'Ters Kontrol', shortLabel: '!ters', kind: 'sabotage', aliases: ['!karistir'] },
-    { id: 'denge', cmd: '!denge', label: 'Denge Kalkanı', shortLabel: '!denge', kind: 'help', aliases: ['!kalkan', '!yardim'] }
+    { id: 'ruzgar', cmd: '!ruzgar', label: 'Rüzgâr Fırtınası', shortLabel: '!ruzgar', kind: 'sabotage', aliases: ['!firtina', '!wind', '!gust'] },
+    { id: 'deprem', cmd: '!deprem', label: 'Büyük Deprem', shortLabel: '!deprem', kind: 'sabotage', aliases: ['!sarsinti', '!quake', '!earthquake'] },
+    { id: 'agir', cmd: '!agir', label: 'Ağır Eşya', shortLabel: '!agir', kind: 'sabotage', aliases: ['!heavy'] },
+    { id: 'buz', cmd: '!buz', label: 'Buz Devri', shortLabel: '!buz', kind: 'sabotage', aliases: ['!kaygan', '!ice', '!slip'] },
+    { id: 'zipla', cmd: '!zipla', label: 'Trambolin', shortLabel: '!zipla', kind: 'sabotage', aliases: ['!sek', '!bounce', '!jump'] },
+    { id: 'dev', cmd: '!dev', label: 'Dev Eşya', shortLabel: '!dev', kind: 'sabotage', aliases: ['!buyuk', '!giant', '!big'] },
+    { id: 'uzay', cmd: '!uzay', label: 'Ay Yerçekimi', shortLabel: '!uzay', kind: 'sabotage', aliases: ['!yercekimi', '!hafif', '!space', '!moon'] },
+    { id: 'ters', cmd: '!ters', label: 'Ters Kontrol', shortLabel: '!ters', kind: 'sabotage', aliases: ['!karistir', '!invert', '!flip'] },
+    { id: 'denge', cmd: '!denge', label: 'Denge Kalkanı', shortLabel: '!denge', kind: 'help', aliases: ['!kalkan', '!yardim', '!shield', '!help'] }
   ];
   var EVENT_DEFS =
     (CONFIG && CONFIG.chat && Array.isArray(CONFIG.chat.events) && CONFIG.chat.events) || DEFAULT_EVENTS;
@@ -360,37 +360,57 @@
     }
 
     function resolveKickChannelIds(slug) {
-      if (!global.fetch) {
-        return Promise.resolve(null);
-      }
-      var urls = [
-        'https://kick.com/api/v2/channels/' + encodeURIComponent(slug),
-        'https://kick.com/api/v1/channels/' + encodeURIComponent(slug)
-      ];
+      function fallbackFetch() {
+        if (!global.fetch) {
+          return Promise.resolve(null);
+        }
+        var urls = [
+          'https://kick.com/api/v2/channels/' + encodeURIComponent(slug),
+          'https://kick.com/api/v1/channels/' + encodeURIComponent(slug)
+        ];
 
-      function tryNext(idx) {
-        if (idx >= urls.length) return Promise.resolve(null);
-        return global
-          .fetch(urls[idx], { method: 'GET' })
+        function tryNext(idx) {
+          if (idx >= urls.length) return Promise.resolve(null);
+          return global
+            .fetch(urls[idx], { method: 'GET' })
+            .then(function (res) {
+              if (!res.ok) return tryNext(idx + 1);
+              return res.json();
+            })
+            .then(function (data) {
+              if (data && data.chatroom && data.chatroom.id) {
+                return {
+                  channelId: data.id ? String(data.id) : '',
+                  chatroomId: String(data.chatroom.id)
+                };
+              }
+              return tryNext(idx + 1);
+            })
+            .catch(function () {
+              return tryNext(idx + 1);
+            });
+        }
+
+        return tryNext(0);
+      }
+
+      if (global.YigYikDesktop && typeof global.YigYikDesktop.resolveKickChannel === 'function') {
+        return Promise.resolve(global.YigYikDesktop.resolveKickChannel(slug))
           .then(function (res) {
-            if (!res.ok) return tryNext(idx + 1);
-            return res.json();
-          })
-          .then(function (data) {
-            if (data && data.chatroom && data.chatroom.id) {
+            if (res && res.chatroomId) {
               return {
-                channelId: data.id ? String(data.id) : '',
-                chatroomId: String(data.chatroom.id)
+                channelId: res.channelId ? String(res.channelId) : '',
+                chatroomId: String(res.chatroomId)
               };
             }
-            return tryNext(idx + 1);
+            return fallbackFetch();
           })
           .catch(function () {
-            return tryNext(idx + 1);
+            return fallbackFetch();
           });
       }
 
-      return tryNext(0);
+      return fallbackFetch();
     }
 
     function parseRealtimeDescriptor(json) {
@@ -448,19 +468,36 @@
     }
 
     function negotiateKickRealtime(channelId) {
-      if (!global.fetch) return Promise.resolve(null);
-      var payload = JSON.stringify({
-        client: { id: makeClientUuid(), type: 'web' },
-        capabilities: { accepted_providers: [{ provider: 'pusher' }] }
-      });
-      return requestKickRealtimeUrl('https://web.kick.com/api/v1/realtime/connection', payload).then(function (descriptor) {
-        if (descriptor) return descriptor;
-        if (!channelId) return null;
-        return requestKickRealtimeUrl(
-          'https://web.kick.com/api/v1/realtime/channels/' + encodeURIComponent(channelId) + '/chat/connection',
-          payload
-        );
-      });
+      function fallbackFetch() {
+        if (!global.fetch) return Promise.resolve(null);
+        var payload = JSON.stringify({
+          client: { id: makeClientUuid(), type: 'web' },
+          capabilities: { accepted_providers: [{ provider: 'pusher' }] }
+        });
+        return requestKickRealtimeUrl('https://web.kick.com/api/v1/realtime/connection', payload).then(function (descriptor) {
+          if (descriptor) return descriptor;
+          if (!channelId) return null;
+          return requestKickRealtimeUrl(
+            'https://web.kick.com/api/v1/realtime/channels/' + encodeURIComponent(channelId) + '/chat/connection',
+            payload
+          );
+        });
+      }
+
+      if (global.YigYikDesktop && typeof global.YigYikDesktop.negotiateKickRealtime === 'function') {
+        return Promise.resolve(global.YigYikDesktop.negotiateKickRealtime(channelId))
+          .then(function (raw) {
+            var parsed = parseRealtimeDescriptor(raw);
+            if (parsed) return parsed;
+            if (raw && raw.provider) return raw;
+            return fallbackFetch();
+          })
+          .catch(function () {
+            return fallbackFetch();
+          });
+      }
+
+      return fallbackFetch();
     }
 
     function sendKickPusherSubscribes() {
