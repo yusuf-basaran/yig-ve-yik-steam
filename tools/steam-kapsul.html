@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YIĞ &amp; YIK — Steam Mağaza Kapsülü ve Kütüphane PNG Oluşturucu</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpolygon points='24,4 29.8,16.8 43,18.7 33.4,28 35.7,41 24,34.8 12.3,41 14.6,28 5,18.7 18.2,16.8' fill='%23FFD23F' stroke='%231B1B2F' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="../style.css" />
+  <style>
+    .kapsul-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--c-cream);
+      border: var(--border-thick);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-comic);
+      padding: 12px 18px;
+    }
+
+    .kapsul-ctrl-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .kapsul-ctrl-label {
+      font-size: 0.85rem;
+      font-weight: 900;
+      color: var(--c-ink-light);
+      margin-right: 4px;
+    }
+
+    .kapsul-status {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--c-purple);
+      background: var(--c-yellow-light);
+      border: 2px solid var(--c-ink);
+      border-radius: var(--radius-pill);
+      padding: 4px 12px;
+    }
+
+    .kapsul-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .kapsul-card {
+      background: var(--c-cream);
+      border: var(--border-thick);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-comic);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .kapsul-card.span-2 {
+      grid-column: span 2;
+    }
+
+    .kapsul-card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .kapsul-title-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .kapsul-card-title {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 900;
+      color: var(--c-ink);
+    }
+
+    .kapsul-size-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 10px;
+      background: var(--c-yellow);
+      border: 2px solid var(--c-ink);
+      border-radius: var(--radius-pill);
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: var(--c-ink);
+    }
+
+    .kapsul-desc {
+      margin: 0;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--c-ink-light);
+    }
+
+    .kapsul-preview-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      background: var(--c-cream-dark);
+      border: 2.5px solid var(--c-ink);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .kapsul-preview-wrap.checkerboard {
+      background-color: #E2ECEF;
+      background-image:
+        linear-gradient(45deg, #CBD8DF 25%, transparent 25%),
+        linear-gradient(-45deg, #CBD8DF 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #CBD8DF 75%),
+        linear-gradient(-45deg, transparent 75%, #CBD8DF 75%);
+      background-size: 24px 24px;
+      background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+    }
+
+    .kapsul-canvas {
+      display: block;
+      max-width: 100%;
+      max-height: 360px;
+      width: auto;
+      height: auto;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(27, 27, 47, 0.16);
+    }
+
+    @media (max-width: 860px) {
+      .kapsul-grid {
+        grid-template-columns: 1fr;
+      }
+      .kapsul-card.span-2 {
+        grid-column: span 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="preview-shell">
+    <header class="topbar">
+      <div class="topbar-title-wrap">
+        <span class="topbar-badge">Steamworks Aracı</span>
+        <h1>YIĞ &amp; YIK — Steam Mağaza Kapsülü &amp; Kütüphane PNG Oluşturucu</h1>
+      </div>
+      <div class="btn-group">
+        <button type="button" id="btn-download-all" class="comic-btn accent-pink">Hepsini İndir (8 PNG)</button>
+      </div>
+    </header>
+
+    <section class="kapsul-toolbar" aria-label="Görünüm ve Dışa Aktarma Seçenekleri">
+      <div class="kapsul-ctrl-group">
+        <span class="kapsul-ctrl-label">Gökyüzü:</span>
+        <button type="button" class="comic-btn active" data-sky="0.12">Gündüz</button>
+        <button type="button" class="comic-btn" data-sky="0.52">İkindi</button>
+        <button type="button" class="comic-btn" data-sky="0.90">Gün Batımı</button>
+      </div>
+      <div class="kapsul-ctrl-group">
+        <span class="kapsul-ctrl-label">Alt Başlık:</span>
+        <button type="button" class="comic-btn active" data-subtitle="none">Saf Logo (Steam Önerilen)</button>
+        <button type="button" class="comic-btn" data-subtitle="en">TR + EN (STACK &amp; SMASH)</button>
+      </div>
+      <span id="download-status" class="kapsul-status">Çizimler hazırlanıyor...</span>
+    </section>
+
+    <section class="section-card">
+      <p class="section-sub">
+        Her kart doğrudan Steamworks mağaza ve kütüphane ölçülerinde tam piksel çözünürlükle çizilir (pazarlama yazısı/fiyat içermez). Tek tek veya <strong>Hepsini İndir (8 PNG)</strong> düğmesiyle bilgisayarına kaydedip Steamworks Partner paneline yükleyebilirsin.
+      </p>
+      <div id="capsule-grid" class="kapsul-grid">
+
+        <article class="kapsul-card">
+          <div class="kapsul-card-head">
+            <div class="kapsul-title-box">
+              <h2 class="kapsul-card-title">Header Capsule</h2>
+              <span class="kapsul-size-badge">920 x 430 px</span>
+            </div>
+            <button type="button" class="comic-btn" data-download="header">PNG İndir</button>
+          </div>
+          <p class="kapsul-desc">Mağaza sayfası üst bandı, önerilen oyunlar ve paket listeleri.</p>
+          <div class="kapsul-preview-wrap">
+            <canvas id="canvas-header" class="kapsul-canvas" width="920" height="430"></canvas>
+          </div>
+        </article>
+
+        <article class="kapsul-card">
+          <div class="kapsul-card-head">
+            <div class="kapsul-title-box">
+              <h2 class="kapsul-card-title">Small Capsule</h2>
+              <span class="kapsul-size-badge">462 x 174 px</span>
+            </div>
+            <button type="button" class="comic-btn" data-download="small">PNG İndir</button>
+          </div>
+          <p class="kapsul-desc">Arama sonuçları ve küçük mağaza listeleri (yüksek okunabilirlik).</p>
+          <div class="kapsul-preview-wrap">
+            <canvas id="canvas-small" class="kapsul-canvas" width="462" height="174"></canvas>
+          </div>
+        </article>
+
+        <article class="kapsul-card span-2">
+          <div class="kapsul-card-head">
+            <div class="kapsul-title-box">
+              <h2 class="kapsul-card-title">Main Capsule</h2>
+              <span class="kapsul-size-badge">1232 x 706 px</span>
+            </div>
+            <button type="button" class="comic-btn" data-download="main">PNG İndir</button>
+          </div>
+          <p class="kapsul-desc">Ana vitrin ve kategori başlıklarında kullanılan ana mağaza kapsülü.</p>
+          <div class="kapsul-preview-wrap">
+            <canvas id="canvas-main" class="kapsul-canvas" width="1232" height="706"></canvas>
+          </div>
+        </article>
+
+        <article class="kapsul-card">
+          <div class="kapsul-card-head">
+            <div class="kapsul-title-box">
+              <h2 class="kapsul-card-title">Vertical Capsule</h2>
+              <span class="kapsul-size-badge">748 x 896 px</span>
+            </div>
+            <button type="button" class="comic-btn" data-download="vertical">PNG İndir</button>
+          </div>
+          <p class="kapsul-desc">Steam indirim ve özel etkinlik vitrinleri için dikey afiş.</p>
+          <div class="kapsul-preview-wrap">
+            <canvas id="canvas-vertical" class="kapsul-canvas" width="748" height="896"></canvas>
+          </div>
+        </article>
+
+        <article class="kapsul-card">
+          <div class="kapsul-card-head">
+            <div class="kapsul-title-box">
+              <h2 class="kapsul-card-title">Library Capsule</h2>
+              <span class="kapsul-size-badge">600 x 900 px</span>
+            </div>
+            <button type="button" class="comic-btn" data-download="library-capsule">PNG İndir</button>
+          </div>
+          <p class="kapsul-desc">Steam Kütüphanesi dikey raf ve 2:3 koleksiyon kartı.</p>
+          <div class="kapsul-preview-wrap">
+            <canvas id="canvas-library-capsule" class="kapsul-canvas" width="600" height="900"></canvas>
+          </div>
+        </article>
+
+        <article class="kapsul-card span-2">
+          <div class="kapsul-card-head">
+            <div class="kapsul-title-box">
+              <h2 class="kapsul-card-title">Library Hero (Logosuz 4K Arka Plan)</h2>
+              <span class="kapsul-size-badge">3840 x 1240 px</span>
+            </div>
+            <button type="button" class="comic-btn" data-download="library-hero">PNG İndir</button>
+          </div>
+          <p class="kapsul-desc">Steamworks kuralına göre yazısız/logosuz çizilir; Steam şeffaf Library Logo'yu sol-orta alana kendi yerleştirir.</p>
+          <div class="kapsul-preview-wrap">
+            <canvas id="canvas-library-hero" class="kapsul-canvas" width="3840" height="1240"></canvas>
+          </div>
+        </article>
+
+        <article class="kapsul-card">
+          <div class="kapsul-card-head">
+            <div class="kapsul-title-box">
+              <h2 class="kapsul-card-title">Library Logo (Şeffaf PNG)</h2>
+              <span class="kapsul-size-badge">1280 x 720 px</span>
+            </div>
+            <button type="button" class="comic-btn" data-download="library-logo">PNG İndir</button>
+          </div>
+          <p class="kapsul-desc">Library Hero üzerine yerleştirilen tam şeffaf arka planlı logo PNG.</p>
+          <div class="kapsul-preview-wrap checkerboard">
+            <canvas id="canvas-library-logo" class="kapsul-canvas" width="1280" height="720"></canvas>
+          </div>
+        </article>
+
+        <article class="kapsul-card">
+          <div class="kapsul-card-head">
+            <div class="kapsul-title-box">
+              <h2 class="kapsul-card-title">App / Shortcut Icon</h2>
+              <span class="kapsul-size-badge">512 x 512 px</span>
+            </div>
+            <button type="button" class="comic-btn" data-download="app-icon">PNG İndir</button>
+          </div>
+          <p class="kapsul-desc">Steam istemcisi kısayol, masaüstü ve mağaza kare uygulama ikonu.</p>
+          <div class="kapsul-preview-wrap">
+            <canvas id="canvas-app-icon" class="kapsul-canvas" width="512" height="512"></canvas>
+          </div>
+        </article>
+
+      </div>
+    </section>
+  </main>
+
+  <script src="../js/items.js"></script>
+  <script src="../js/art.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      var YigYik = window.YigYik;
+      var Art = YigYik.Art;
+      var P = YigYik.CONFIG.palette;
+      var ITEMS = YigYik.ITEM_MAP;
+
+      var state = {
+        sky: 0.12,
+        subtitle: 'none',
+        ready: false
+      };
+
+      var CAPSULE_SPECS = [
+        { id: 'header', canvasId: 'canvas-header', file: 'steam-header-capsule-920x430.png', draw: drawHeaderCapsule },
+        { id: 'small', canvasId: 'canvas-small', file: 'steam-small-capsule-462x174.png', draw: drawSmallCapsule },
+        { id: 'main', canvasId: 'canvas-main', file: 'steam-main-capsule-1232x706.png', draw: drawMainCapsule },
+        { id: 'vertical', canvasId: 'canvas-vertical', file: 'steam-vertical-capsule-748x896.png', draw: drawVerticalCapsule },
+        { id: 'library-capsule', canvasId: 'canvas-library-capsule', file: 'steam-library-capsule-600x900.png', draw: drawLibraryCapsule },
+        { id: 'library-hero', canvasId: 'canvas-library-hero', file: 'steam-library-hero-3840x1240.png', draw: drawLibraryHero },
+        { id: 'library-logo', canvasId: 'canvas-library-logo', file: 'steam-library-logo-1280x720.png', draw: drawLibraryLogo },
+        { id: 'app-icon', canvasId: 'canvas-app-icon', file: 'steam-app-icon-512x512.png', draw: drawAppIcon }
+      ];
+
+      function parseHex(hex) {
+        var h = String(hex || '#000000').replace('#', '');
+        if (h.length === 3) {
+          h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+        }
+        var n = parseInt(h, 16) || 0;
+        return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+      }
+
+      function lerpColor(hexA, hexB, t) {
+        var u = Math.max(0, Math.min(1, t || 0));
+        var a = parseHex(hexA);
+        var b = parseHex(hexB);
+        var r = Math.round(a[0] + (b[0] - a[0]) * u);
+        var g = Math.round(a[1] + (b[1] - a[1]) * u);
+        var bl = Math.round(a[2] + (b[2] - a[2]) * u);
+        return 'rgb(' + r + ',' + g + ',' + bl + ')';
+      }
+
+      function roundedRectPath(ctx, x, y, w, h, r) {
+        var rr = Math.min(r, w * 0.5, h * 0.5);
+        ctx.beginPath();
+        ctx.moveTo(x + rr, y);
+        ctx.lineTo(x + w - rr, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+        ctx.lineTo(x + w, y + h - rr);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+        ctx.lineTo(x + rr, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - rr);
+        ctx.lineTo(x, y + rr);
+        ctx.quadraticCurveTo(x, y, x + rr, y);
+        ctx.closePath();
+      }
+
+      function drawRadialRays(ctx, cx, cy, maxR, count, alpha) {
+        ctx.save();
+        ctx.globalAlpha = alpha || 0.14;
+        ctx.fillStyle = P.cream;
+        var rays = count || 18;
+        for (var i = 0; i < rays; i++) {
+          var a0 = (Math.PI * 2 * i) / rays;
+          var a1 = a0 + (Math.PI / rays) * 0.55;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(cx + Math.cos(a0) * maxR, cy + Math.sin(a0) * maxR);
+          ctx.lineTo(cx + Math.cos(a1) * maxR, cy + Math.sin(a1) * maxR);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawProportionalBackdrop(ctx, w, h, skyProgress, opts) {
+        var o = opts || {};
+        var t = Math.max(0, Math.min(1, skyProgress || 0));
+
+        var topColor, midColor, botColor;
+        if (t < 0.5) {
+          var u = t * 2;
+          topColor = lerpColor(P.skyDayTop, P.skyAfternoonTop, u);
+          midColor = lerpColor(P.skyDayMid, P.pinkLight, u * 0.45);
+          botColor = lerpColor(P.skyDayBottom, P.skyAfternoonBottom, u);
+        } else {
+          var v = (t - 0.5) * 2;
+          topColor = lerpColor(P.skyAfternoonTop, P.purple, v);
+          midColor = lerpColor(P.pinkLight, P.pink, v);
+          botColor = lerpColor(P.skyAfternoonBottom, P.yellow, v);
+        }
+
+        var grad = ctx.createLinearGradient(0, 0, 0, h);
+        grad.addColorStop(0, topColor);
+        grad.addColorStop(0.55, midColor);
+        grad.addColorStop(1, botColor);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        if (o.raysX !== undefined && o.raysY !== undefined) {
+          drawRadialRays(ctx, o.raysX, o.raysY, Math.max(w, h) * 0.9, o.rayCount || 18, o.rayAlpha || 0.13);
+        }
+
+        // Sun scaled from min(w, h) so panoramic/tall canvases keep crisp proportions
+        var sunX = w * (o.sunXFrac !== undefined ? o.sunXFrac : 0.78);
+        var sunY = h * ((o.sunYFrac !== undefined ? o.sunYFrac : 0.22) + t * 0.28);
+        var sunR = Math.min(w, h) * (o.sunRFrac !== undefined ? o.sunRFrac : 0.11);
+        var sunFill = lerpColor(P.yellowLight, P.pinkLight, t * 0.65);
+
+        ctx.save();
+        ctx.globalAlpha = 0.26 + t * 0.15;
+        ctx.fillStyle = sunFill;
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, sunR * 1.65, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2);
+        ctx.fillStyle = lerpColor(P.yellow, P.pink, t * 0.35);
+        ctx.fill();
+        ctx.lineWidth = Math.max(2, Math.min(6, sunR * 0.1));
+        ctx.strokeStyle = P.ink;
+        ctx.stroke();
+        ctx.restore();
+
+        // Clouds sized relative to height so 3840x1240 stays sharp and unbloated
+        var clouds = o.clouds || [
+          { key: 'cloud_1', xFrac: 0.08, yFrac: 0.12, hFrac: 0.15 },
+          { key: 'cloud_2', xFrac: 0.44, yFrac: 0.09, hFrac: 0.13 },
+          { key: 'cloud_3', xFrac: 0.64, yFrac: 0.22, hFrac: 0.14 }
+        ];
+        for (var c = 0; c < clouds.length; c++) {
+          var cl = clouds[c];
+          var cImg = Art.images[cl.key];
+          if (!cImg) continue;
+          var ch = h * cl.hFrac;
+          var cw = ch * (cImg.width / cImg.height);
+          ctx.save();
+          ctx.globalAlpha = 0.9 - t * 0.12;
+          ctx.drawImage(cImg, w * cl.xFrac, h * cl.yFrac, cw, ch);
+          ctx.restore();
+        }
+
+        // City silhouettes tiled cleanly and scaled proportionally to canvas height
+        if (!o.hideCity) {
+          var cityHFrac = o.cityHFrac || 0.26;
+          var farImg = Art.images.city_far;
+          var nearImg = Art.images.city_near;
+          if (farImg) {
+            var farH = h * (cityHFrac * 1.15);
+            var farW = farH * (farImg.width / farImg.height);
+            var farTiles = Math.ceil(w / farW) + 1;
+            ctx.save();
+            ctx.globalAlpha = 0.64 + t * 0.16;
+            for (var ft = 0; ft < farTiles; ft++) {
+              ctx.drawImage(farImg, ft * farW - 2, h - farH - h * 0.02, farW + 3, farH);
+            }
+            ctx.restore();
+          }
+          if (nearImg) {
+            var nearH = h * cityHFrac;
+            var nearW = nearH * (nearImg.width / nearImg.height);
+            var nearTiles = Math.ceil(w / nearW) + 1;
+            for (var nt = 0; nt < nearTiles; nt++) {
+              ctx.drawImage(nearImg, nt * nearW - 2, h - nearH + 2, nearW + 3, nearH);
+            }
+          }
+        }
+
+        if (t > 0.2) {
+          ctx.save();
+          ctx.fillStyle = P.pink;
+          ctx.globalAlpha = (t - 0.2) * 0.13;
+          ctx.fillRect(0, 0, w, h);
+          ctx.restore();
+        }
+      }
+
+      function drawDashedTargetSegment(ctx, x1, x2, y, scale) {
+        var s = scale || 1;
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.setLineDash([14 * s, 10 * s]);
+        ctx.beginPath();
+        ctx.moveTo(x1, y);
+        ctx.lineTo(x2, y);
+        ctx.lineWidth = Math.max(4, 6.5 * s);
+        ctx.strokeStyle = P.ink;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(x1, y);
+        ctx.lineTo(x2, y);
+        ctx.lineWidth = Math.max(2, 3.2 * s);
+        ctx.strokeStyle = P.pink;
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        if (Art.images.target_flag) {
+          var fw = 36 * s;
+          var fh = 42 * s;
+          ctx.drawImage(Art.images.target_flag, x2 - fw * 0.3, y - fh + 6 * s, fw, fh);
+        }
+        ctx.restore();
+      }
+
+      function drawLogoWithOptionalSubtitle(ctx, centerX, centerY, targetWidth, subtitleMode, opts) {
+        var logoImg = Art.images.logo;
+        if (!logoImg) return;
+        var o = opts || {};
+        var ratio = logoImg.width / logoImg.height;
+        var w = targetWidth;
+        var h = w / ratio;
+        var yShift = subtitleMode === 'en' ? -h * 0.11 : 0;
+
+        ctx.save();
+        ctx.drawImage(logoImg, centerX - w * 0.5, centerY - h * 0.5 + yShift, w, h);
+
+        if (subtitleMode === 'en') {
+          var text = 'STACK & SMASH';
+          var fontSize = Math.max(13, Math.round(w * 0.056));
+          var padX = Math.max(12, Math.round(w * 0.045));
+          var pillH = Math.round(fontSize * 1.72);
+          ctx.font = '900 ' + fontSize + 'px "Trebuchet MS", "Nunito", sans-serif';
+          var pillW = Math.ceil(ctx.measureText(text).width) + padX * 2;
+          var px = centerX - pillW * 0.5;
+          var py = centerY + h * 0.5 + yShift - Math.round(h * 0.04);
+          var borderW = Math.max(2.5, Math.min(5.5, w * 0.008));
+          var shadowOff = Math.max(2.5, Math.min(6, w * 0.01));
+
+          ctx.translate(centerX, py + pillH * 0.5);
+          ctx.rotate(-0.025);
+          ctx.translate(-centerX, -(py + pillH * 0.5));
+
+          ctx.fillStyle = P.ink;
+          roundedRectPath(ctx, px + shadowOff, py + shadowOff, pillW, pillH, pillH * 0.5);
+          ctx.fill();
+
+          ctx.fillStyle = o.pillFill || P.yellow;
+          roundedRectPath(ctx, px, py, pillW, pillH, pillH * 0.5);
+          ctx.fill();
+          ctx.lineWidth = borderW;
+          ctx.strokeStyle = P.ink;
+          ctx.stroke();
+
+          ctx.fillStyle = P.ink;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(text, centerX, py + pillH * 0.5 + 1);
+        }
+        ctx.restore();
+      }
+
+      function drawFxProp(ctx, key, x, y, scale, rot) {
+        var img = Art.images[key];
+        if (!img) return;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rot || 0);
+        var w = img.width * (scale || 1);
+        var h = img.height * (scale || 1);
+        ctx.drawImage(img, -w * 0.5, -h * 0.5, w, h);
+        ctx.restore();
+      }
+
+      function drawPlatformRig(ctx, baseX, baseY, scale, plankAngle) {
+        var s = scale || 1;
+        if (Art.images.platform_base) {
+          ctx.drawImage(Art.images.platform_base, baseX - 70 * s, baseY - 2 * s, 140 * s, 96 * s);
+        }
+        if (Art.images.platform_plank) {
+          ctx.save();
+          ctx.translate(baseX, baseY);
+          ctx.rotate(plankAngle || 0);
+          ctx.drawImage(Art.images.platform_plank, -170 * s, -18 * s, 340 * s, 44 * s);
+          ctx.restore();
+        }
+      }
+
+      function drawTowerCluster(ctx, anchorX, anchorY, scale, variant) {
+        var s = scale || 1;
+        var v = variant || 'standard';
+        drawPlatformRig(ctx, anchorX, anchorY, s, v === 'hero' ? -0.06 : -0.045);
+
+        if (v === 'compact') {
+          Art.drawItemSprite(ctx, ITEMS.piano, anchorX - 6 * s, anchorY - 56 * s, -0.04, 'happy', { time: 1.0 }, 0, 0, s);
+          Art.drawItemSprite(ctx, ITEMS.duck, anchorX - 42 * s, anchorY - 122 * s, 0.08, 'happy', { time: 1.0 }, 0, 0, s);
+          Art.drawItemSprite(ctx, ITEMS.cat, anchorX + 38 * s, anchorY - 118 * s, -0.09, 'falling', { time: 1.0 }, 0, 0, s);
+          Art.drawItemSprite(ctx, ITEMS.balloon, anchorX + 18 * s, anchorY - 178 * s, 0.14, 'normal', { lookX: -0.3, lookY: 0.2 }, 0, 0, s * 0.92);
+          return;
+        }
+
+        // Standard / tall expressive stack
+        Art.drawItemSprite(ctx, ITEMS.piano, anchorX - 8 * s, anchorY - 58 * s, -0.04, 'happy', { time: 1.2 }, 0, 0, s);
+        Art.drawItemSprite(ctx, ITEMS.fridge, anchorX + 54 * s, anchorY - 156 * s, 0.06, 'falling', { time: 1.2 }, 0, 0, s);
+        Art.drawItemSprite(ctx, ITEMS.teapot, anchorX - 54 * s, anchorY - 148 * s, -0.06, 'normal', { lookX: 0.4, lookY: -0.2 }, 0, 0, s);
+        Art.drawItemSprite(ctx, ITEMS.duck, anchorX - 46 * s, anchorY - 224 * s, 0.08, 'happy', { time: 1.2 }, 0, 0, s);
+        Art.drawItemSprite(ctx, ITEMS.cat, anchorX + 36 * s, anchorY - 252 * s, -0.09, 'dizzy', { time: 1.2 }, 0, 0, s);
+        Art.drawItemSprite(ctx, ITEMS.simit, anchorX + 8 * s, anchorY - 310 * s, 0.14, 'happy', { time: 1.2 }, 0, 0, s);
+
+        if (v === 'tall' || v === 'hero') {
+          Art.drawItemSprite(ctx, ITEMS.suitcase, anchorX - 18 * s, anchorY - 365 * s, -0.07, 'normal', { lookX: 0.2, lookY: 0.5 }, 0, 0, s * 0.92);
+          Art.drawItemSprite(ctx, ITEMS.rubber_ball, anchorX + 38 * s, anchorY - 418 * s, 0.22, 'happy', { time: 1.5 }, 0, 0, s * 0.9);
+          Art.drawItemSprite(ctx, ITEMS.balloon, anchorX - 10 * s, anchorY - 468 * s, -0.1, 'falling', { time: 1.5 }, 0, 0, s * 0.95);
+        } else {
+          Art.drawItemSprite(ctx, ITEMS.balloon, anchorX + 108 * s, anchorY - 284 * s, 0.12, 'happy', { time: 1.5 }, 0, 0, s * 0.92);
+        }
+
+        drawFxProp(ctx, 'fx_starburst', anchorX - 140 * s, anchorY - 190 * s, 0.65 * s, -0.2);
+        drawFxProp(ctx, 'fx_starburst', anchorX + 145 * s, anchorY - 230 * s, 0.55 * s, 0.25);
+        drawFxProp(ctx, 'fx_confetti_yellow', anchorX - 95 * s, anchorY - 320 * s, 0.95 * s, 0.3);
+        drawFxProp(ctx, 'fx_confetti_pink', anchorX + 110 * s, anchorY - 340 * s, 0.9 * s, -0.35);
+      }
+
+      function drawCardFrame(ctx, w, h, lineWidth) {
+        ctx.save();
+        ctx.strokeStyle = P.ink;
+        ctx.lineWidth = lineWidth;
+        ctx.strokeRect(lineWidth * 0.5, lineWidth * 0.5, w - lineWidth, h - lineWidth);
+        ctx.restore();
+      }
+
+      // 1. Header Capsule (920 x 430)
+      function drawHeaderCapsule(ctx, w, h) {
+        drawProportionalBackdrop(ctx, w, h, state.sky, {
+          raysX: w * 0.72,
+          raysY: h * 0.55,
+          rayAlpha: 0.14,
+          sunXFrac: 0.85,
+          sunYFrac: 0.18,
+          sunRFrac: 0.12,
+          cityHFrac: 0.25
+        });
+        drawDashedTargetSegment(ctx, w * 0.49, w * 0.96, 86, 0.78);
+        drawLogoWithOptionalSubtitle(ctx, 252, h * 0.5, 444, state.subtitle);
+        drawTowerCluster(ctx, 690, 360, 0.76, 'standard');
+        drawCardFrame(ctx, w, h, 8);
+      }
+
+      // 2. Small Capsule (462 x 174)
+      function drawSmallCapsule(ctx, w, h) {
+        drawProportionalBackdrop(ctx, w, h, state.sky, {
+          raysX: 152,
+          raysY: h * 0.5,
+          rayCount: 16,
+          rayAlpha: 0.16,
+          sunXFrac: 0.88,
+          sunYFrac: 0.22,
+          sunRFrac: 0.14,
+          cityHFrac: 0.24,
+          clouds: [
+            { key: 'cloud_1', xFrac: 0.45, yFrac: 0.08, hFrac: 0.18 }
+          ]
+        });
+        drawLogoWithOptionalSubtitle(ctx, 150, h * 0.5, 266, state.subtitle);
+        drawTowerCluster(ctx, 370, 148, 0.54, 'compact');
+        drawCardFrame(ctx, w, h, 5);
+      }
+
+      // 3. Main Capsule (1232 x 706)
+      function drawMainCapsule(ctx, w, h) {
+        drawProportionalBackdrop(ctx, w, h, state.sky, {
+          raysX: w * 0.75,
+          raysY: h * 0.52,
+          rayCount: 22,
+          rayAlpha: 0.13,
+          sunXFrac: 0.84,
+          sunYFrac: 0.18,
+          sunRFrac: 0.105,
+          cityHFrac: 0.24
+        });
+        drawDashedTargetSegment(ctx, 44, w - 44, 134, 1.0);
+        drawLogoWithOptionalSubtitle(ctx, 326, h * 0.49, 578, state.subtitle);
+
+        // Orbiting playful props on left bottom for dynamic movement
+        Art.drawItemSprite(ctx, ITEMS.banana, 135, 572, -0.35, 'dizzy', { time: 0.8 }, 0, 0, 0.9);
+        Art.drawItemSprite(ctx, ITEMS.rubber_ball, 505, 576, 0.2, 'happy', { time: 0.8 }, 0, 0, 0.9);
+        drawFxProp(ctx, 'fx_confetti_teal', 460, 175, 1.1, 0.25);
+
+        drawTowerCluster(ctx, 922, 588, 1.06, 'tall');
+        drawCardFrame(ctx, w, h, 10);
+      }
+
+      // 4. Vertical Capsule (748 x 896)
+      function drawVerticalCapsule(ctx, w, h) {
+        drawProportionalBackdrop(ctx, w, h, state.sky, {
+          raysX: w * 0.5,
+          raysY: 600,
+          rayCount: 20,
+          rayAlpha: 0.14,
+          sunXFrac: 0.83,
+          sunYFrac: 0.16,
+          sunRFrac: 0.095,
+          cityHFrac: 0.20,
+          clouds: [
+            { key: 'cloud_1', xFrac: 0.05, yFrac: 0.24, hFrac: 0.10 },
+            { key: 'cloud_3', xFrac: 0.65, yFrac: 0.28, hFrac: 0.09 }
+          ]
+        });
+
+        drawLogoWithOptionalSubtitle(ctx, w * 0.5, 148, 608, state.subtitle);
+        drawDashedTargetSegment(ctx, 38, w - 38, 350, 0.92);
+
+        // Hanging claw/rope dropping watermelon right into the tower
+        ctx.save();
+        ctx.strokeStyle = P.ink;
+        ctx.lineWidth = 4.5;
+        ctx.beginPath();
+        ctx.moveTo(474, 290);
+        ctx.lineTo(474, 344);
+        ctx.stroke();
+        ctx.restore();
+        Art.drawItemSprite(ctx, ITEMS.watermelon, 474, 376, 0.12, 'falling', { time: 1.1 }, 0, 0, 0.88);
+
+        drawTowerCluster(ctx, w * 0.5, 782, 0.98, 'tall');
+        drawCardFrame(ctx, w, h, 10);
+      }
+
+      // 5. Library Capsule (600 x 900)
+      function drawLibraryCapsule(ctx, w, h) {
+        drawProportionalBackdrop(ctx, w, h, state.sky, {
+          raysX: w * 0.5,
+          raysY: 615,
+          rayCount: 18,
+          rayAlpha: 0.14,
+          sunXFrac: 0.82,
+          sunYFrac: 0.17,
+          sunRFrac: 0.095,
+          cityHFrac: 0.19,
+          clouds: [
+            { key: 'cloud_2', xFrac: 0.04, yFrac: 0.25, hFrac: 0.09 },
+            { key: 'cloud_3', xFrac: 0.66, yFrac: 0.29, hFrac: 0.085 }
+          ]
+        });
+
+        drawLogoWithOptionalSubtitle(ctx, w * 0.5, 148, 514, state.subtitle);
+        drawDashedTargetSegment(ctx, 32, w - 32, 360, 0.82);
+
+        drawTowerCluster(ctx, w * 0.5, 790, 0.88, 'tall');
+        drawCardFrame(ctx, w, h, 9);
+      }
+
+      // 6. Library Hero (3840 x 1240) - STRICTLY NO LOGO / TEXT
+      function drawLibraryHero(ctx, w, h) {
+        drawProportionalBackdrop(ctx, w, h, state.sky, {
+          raysX: 3060,
+          raysY: 670,
+          rayCount: 24,
+          rayAlpha: 0.13,
+          sunXFrac: 0.66,
+          sunYFrac: 0.20,
+          sunRFrac: 0.12,
+          cityHFrac: 0.28,
+          clouds: [
+            { key: 'cloud_1', xFrac: 0.06, yFrac: 0.11, hFrac: 0.16 },
+            { key: 'cloud_2', xFrac: 0.26, yFrac: 0.07, hFrac: 0.14 },
+            { key: 'cloud_3', xFrac: 0.45, yFrac: 0.16, hFrac: 0.15 },
+            { key: 'cloud_1', xFrac: 0.85, yFrac: 0.10, hFrac: 0.14 }
+          ]
+        });
+
+        drawDashedTargetSegment(ctx, 2120, w - 90, 260, 1.9);
+
+        // Secondary playful floating props on far left corner to frame Steam's center-left logo overlay
+        Art.drawItemSprite(ctx, ITEMS.balloon, 360, 340, -0.14, 'happy', { time: 1.4 }, 0, 0, 1.9);
+        Art.drawItemSprite(ctx, ITEMS.rubber_ball, 540, 880, 0.2, 'falling', { time: 1.4 }, 0, 0, 1.75);
+        Art.drawItemSprite(ctx, ITEMS.banana, 2240, 860, -0.32, 'dizzy', { time: 1.4 }, 0, 0, 1.85);
+
+        // Hero tower on right third
+        drawTowerCluster(ctx, 3080, 1045, 2.02, 'hero');
+      }
+
+      // 7. Library Logo (1280 x 720) - TRANSPARENT PNG
+      function drawLibraryLogo(ctx, w, h) {
+        ctx.clearRect(0, 0, w, h);
+        drawLogoWithOptionalSubtitle(ctx, w * 0.5, h * 0.5, 1080, state.subtitle);
+      }
+
+      // 8. App / Shortcut Icon (512 x 512)
+      function drawAppIcon(ctx, w, h) {
+        ctx.clearRect(0, 0, w, h);
+        ctx.save();
+        roundedRectPath(ctx, 14, 14, w - 28, h - 28, 86);
+        ctx.clip();
+
+        drawProportionalBackdrop(ctx, w, h, state.sky, {
+          raysX: w * 0.5,
+          raysY: h * 0.55,
+          rayCount: 16,
+          rayAlpha: 0.18,
+          sunXFrac: 0.78,
+          sunYFrac: 0.19,
+          sunRFrac: 0.13,
+          cityHFrac: 0.22,
+          clouds: [
+            { key: 'cloud_1', xFrac: 0.08, yFrac: 0.13, hFrac: 0.13 }
+          ]
+        });
+
+        drawPlatformRig(ctx, w * 0.5, 428, 1.02, -0.055);
+        Art.drawItemSprite(ctx, ITEMS.piano, w * 0.5 - 8, 368, -0.05, 'happy', { time: 1.1 }, 0, 0, 1.06);
+        Art.drawItemSprite(ctx, ITEMS.duck, w * 0.5 - 32, 232, -0.08, 'happy', { time: 1.1 }, 0, 0, 1.75);
+        Art.drawItemSprite(ctx, ITEMS.balloon, 364, 154, 0.18, 'falling', { time: 1.1 }, 0, 0, 1.35);
+        drawFxProp(ctx, 'fx_starburst', 112, 186, 0.85, -0.2);
+
+        ctx.restore();
+
+        // Outer rounded border
+        ctx.save();
+        roundedRectPath(ctx, 14, 14, w - 28, h - 28, 86);
+        ctx.lineWidth = 14;
+        ctx.strokeStyle = P.ink;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function renderAll() {
+        if (!state.ready) return;
+        for (var i = 0; i < CAPSULE_SPECS.length; i++) {
+          var spec = CAPSULE_SPECS[i];
+          var canvas = document.getElementById(spec.canvasId);
+          if (!canvas) continue;
+          var ctx = canvas.getContext('2d');
+          spec.draw(ctx, canvas.width, canvas.height);
+        }
+      }
+
+      function triggerDownload(spec) {
+        var canvas = document.getElementById(spec.canvasId);
+        if (!canvas) return;
+        if (typeof canvas.toBlob === 'function') {
+          canvas.toBlob(function (blob) {
+            if (!blob) return;
+            var objUrl = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.download = spec.file;
+            a.href = objUrl;
+            a.click();
+            window.setTimeout(function () {
+              URL.revokeObjectURL(objUrl);
+            }, 2000);
+          }, 'image/png');
+        } else {
+          var a = document.createElement('a');
+          a.download = spec.file;
+          a.href = canvas.toDataURL('image/png');
+          a.click();
+        }
+      }
+
+      function setStatus(text) {
+        var el = document.getElementById('download-status');
+        if (el) el.textContent = text;
+      }
+
+      document.querySelectorAll('[data-sky]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.sky = Number(btn.getAttribute('data-sky'));
+          document.querySelectorAll('[data-sky]').forEach(function (b) {
+            b.classList.toggle('active', b === btn);
+          });
+          renderAll();
+        });
+      });
+
+      document.querySelectorAll('[data-subtitle]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.subtitle = btn.getAttribute('data-subtitle') || 'none';
+          document.querySelectorAll('[data-subtitle]').forEach(function (b) {
+            b.classList.toggle('active', b === btn);
+          });
+          renderAll();
+        });
+      });
+
+      document.querySelectorAll('[data-download]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          if (!state.ready) return;
+          var targetId = btn.getAttribute('data-download');
+          for (var i = 0; i < CAPSULE_SPECS.length; i++) {
+            if (CAPSULE_SPECS[i].id === targetId) {
+              triggerDownload(CAPSULE_SPECS[i]);
+              setStatus('İndirildi: ' + CAPSULE_SPECS[i].file);
+              break;
+            }
+          }
+        });
+      });
+
+      var btnAll = document.getElementById('btn-download-all');
+      if (btnAll) {
+        btnAll.addEventListener('click', function () {
+          if (!state.ready) return;
+          setStatus('8 PNG hazırlanıp indiriliyor...');
+          CAPSULE_SPECS.forEach(function (spec, idx) {
+            window.setTimeout(function () {
+              triggerDownload(spec);
+              if (idx === CAPSULE_SPECS.length - 1) {
+                setStatus('8 / 8 Steam PNG dosyası indirildi');
+              }
+            }, idx * 240);
+          });
+        });
+      }
+
+      Art.loadAll()
+        .then(function () {
+          state.ready = true;
+          renderAll();
+          setStatus('Hazır: 8 Steam PNG');
+        })
+        .catch(function (err) {
+          console.error(err);
+          setStatus('Çizimler yüklenemedi');
+        });
+    })();
+  </script>
+</body>
+</html>

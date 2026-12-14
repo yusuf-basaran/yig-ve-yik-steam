@@ -100,13 +100,14 @@ npm run build:linux
 
 ## 6. Mağaza Görselleri (Store Capsules) Checklist
 
-Steamworks mağaza sayfasını yayınlamadan önce şu boyutlarda PNG görseller hazırlamalısın (oyunun kendi SVG çizimlerini 1280x720 tuvalden yüksek çözünürlükle dışa aktarabilirsin):
+Steamworks mağaza sayfasını yayınlamadan önce şu boyutlarda PNG görseller hazırlamalısın. Projede yer alan **`tools/steam-kapsul.html`** dosyasını herhangi bir tarayıcıda açarak oyunun kendi SVG çizimlerinden bu 8 ölçünün tamamını tek tıkla PNG olarak indirebilirsin:
 
 - **Header Capsule:** `920 x 430` px
 - **Small Capsule:** `462 x 174` px
 - **Main Capsule:** `1232 x 706` px
 - **Vertical Capsule:** `748 x 896` px
 - **Library Capsule:** `600 x 900` px
-- **Library Hero:** `3840 x 1240` px
-- **Library Logo:** `1280 x 720` px (şeffaf PNG)
+- **Library Hero (logosuz):** `3840 x 1240` px
+- **Library Logo (şeffaf PNG):** `1280 x 720` px
+- **App / Shortcut Icon:** `512 x 512` px
 - **Ekran Görüntüleri:** En az 5 adet `1920 x 1080` veya `1280 x 720` (Türkçe + İngilizce arayüzle)
